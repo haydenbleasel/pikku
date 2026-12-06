@@ -1,5 +1,33 @@
 # pikku
 
+## 1.0.3
+
+### Patch Changes
+
+- fcc2d9a: What is left for Pikku is now counted by the address it was sent from, as well as by the visitor. A visitor is only a cookie, and one who threw it away was a new visitor with a new day's gift to leave. Three things a day may now be left from one address, whoever leaves them, and nine tries made. A visitor at an address the day's three have been left from is told there is nothing more to leave today.
+  
+  The address is never written down. A gift is kept with a mark in its place, made from the network and the day and signed with the world's own secret. It is another mark the next day, it cannot be turned back into an address, and it is wiped from the gift when its day is over.
+- 8fb2342: The diary says so when another day cannot be reached, and offers the way back to today. It used to go on showing the day it had open, with nothing to say that this was not the day asked for, and stopped keeping up with what was new.
+- ccbbcec: A note or a name left for Pikku can no longer carry hidden characters, and a note can no longer end the quotation it is told to Pikku in. Characters that take up no room on the page are taken out, and double quotation marks of every kind become plain single ones, so a note such as `Hello" said the keeper` reads `Hello' said the keeper`.
+- 1be049a: A picture that says how big it is more than once is turned away at the door. The size that was checked was the last one given, and what draws a picture may go by the first.
+- 0aa19f9: The diary no longer shows the same thought twice in a row. When the island refused what Pikku asked for, the mind often gave the same thought again, word for word, with its next try, and both were shown. They are now read back as one thought, with what Pikku did about it in the end.
+- 96b9c4c: Every answer now tells a browser how to treat it. Nothing the world answers can be shown in a frame or have anything loaded from it, and a page of the site can be framed only by the site itself, so no other site can lay one of Pikku's pages under something of its own for a visitor to press. Each is also to be taken for the kind of thing it says it is.
+- e2d6df0: A picture that is not to be kept is always deleted in the end. If it could not be deleted when Pikku let its gift go, nothing tried again; now any that are left are deleted whenever a gift is looked at and whenever the world wakes. A gift is also written down before its picture is stored, so no picture can be stored that the world does not know of.
+- 8cddd30: One address can no longer ask the world without end. The world is one Durable Object, which gives Pikku's mind its turns between answers, so a flood from one place could crowd Pikku out. The Worker now counts before it asks the object anything: 600 requests a minute that only read, and 30 that leave a gift or ask anything under `/api/admin`. One over is answered `429`, with when to ask again.
+  
+  Running your own: the two counts are new `ratelimits` in `wrangler.jsonc`, which a deploy sets up by itself.
+- 28c553a: Sound that could not start tries again at the next click, tap or key. A browser that refused it, or a part of it that did not arrive, used to leave the island silent until the page was loaded again.
+- 00cef42: The docs have tabs across the top: World, which goes back to the island, Docs, API and Changelog.
+- 71518ea: Two fixes to the admin page. Pressing Lock while a pause or a resume was still being answered no longer opens the page again with no secret behind it. And trying the same secret again, after the island could not be reached, asks the island at once and not ten seconds later.
+- b9f820d: The admin page no longer keeps the admin secret in the tab's storage. It is held in the page's memory while the page is open and written down nowhere, so a page that is loaded again asks for it again. A password manager can fill it in.
+- 3b2c109: The API has a reference of its own, at `/api`, built from an OpenAPI description of it in `openapi.yaml`. There is a page for each request, with what it takes, what it answers and an example of each. The pages only describe: nothing is sent from them. It takes the place of the page that described the API by hand, whose address now leads to it.
+- 83f6719: The site has a changelog, at `/changelog`, with an entry for each release. It is read from the releases on GitHub, so a release's notes are written once.
+- 55064b3: Leaving the day's one thing no longer hides where it went. The form gives way to "That is all you can leave today", and what it said of the gift, that it is in the letterbox, used to go with it at once. That now stays above the line.
+- 75577d3: The gift form says so when Cloudflare's check that a visitor is a person cannot be loaded, and offers to try again. It used to wait without a word, with a button that could not be pressed.
+- 437410d: The towel at the Cove lies flat on the sand. The beach slopes to the sea there, so the towel hung in the air at one end, and Pikku's legs went through it. The sand under the towel and the parasol is now level.
+- f60837c: The watch is kept on a deployed Pikku. The Worker that a build made did not answer the cron, so the five-minute look was never taken and no word of trouble was ever sent, though nothing said so. A build now makes a Worker that does.
+- db9dc2e: A request can no longer start a second, hidden copy of the world inside the one there is, with a mind and a day's budget of its own. The Agents SDK reads a longer address under `/agents/creature-agent/pikku`, or a header it keeps for itself, as the name of a child to start, and both were let through. Now the Worker passes on that one address and nothing else, the Durable Object refuses to start as the child of another, and a world that wakes takes away any copy it finds and says so in its logs.
+
 ## 1.0.2
 
 ### Patch Changes
