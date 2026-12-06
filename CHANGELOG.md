@@ -1,5 +1,23 @@
 # pikku
 
+## 1.0.1
+
+### Patch Changes
+
+- 3b9e06c: Pikku eats out of a bowl at the Leafy Patch, where it used to put its nose to the bare ground. The bowl is new: enamel with a blue rim, heaped with berries, and set down where Pikku eats. It takes the place of the basket beside the fire.
+- 8381793: There is a letterbox at the Hollow, and what visitors leave for Pikku goes into it. A gift used to land somewhere on the island and lie there until Pikku happened by. Now Pikku empties the letterbox whenever it is home and awake, which it is after each of its four sleeps, then looks at what was in it one thing at a time.
+  
+  Anyone watching can see how much is waiting: the letterbox's flag is up, letters show at its mouth, a tag over it gives the number, and the gifts button in the corner carries the same number. Anything that was waiting about the island is in the letterbox now.
+- 4041a42: Fixed Pikku's eyes staying shut, Pikku sliding along with its legs still, and the animals and fireflies not moving, on a computer that asks for reduced motion. Windows asks for it whenever its animation effects are turned off. What is alive now moves all the same. Only the sway in the wind, the shimmer of heat, the twinkle of the stars and the camera's drift back are held.
+- 559cd57: The moon in the clock is drawn bigger, so that it fills the clock's round head and no longer looks lost in it.
+- 99fb1b9: Fixed the camera unwinding every turn it had been spun. Left alone after being swung round and round, it now drifts back the shorter way.
+- cdff9ce: The night sky has far more stars. They differ in size, brightness and colour, the brightest have four points, and over half of them lie in a river across the sky. They twinkle, come out the brightest first as it gets dark, and thin out under a bright moon.
+- a97904a: On a phone, the page now opens with only the island and Pikku's thoughts showing, and the note for a first visit is not shown there. The button in the bottom corner brings up the rest.
+- a715701: A button in the bottom left corner puts away everything laid over the island, for anyone who would sooner just watch, and brings it back. Pikku's thoughts still show.
+- 819e142: Pikku can be heard eating. With the sound on, there is a soft chewing while Pikku has its nose in the bowl at the Leafy Patch: a few chews, a breath, and a few more. It is quieter than anything else on the island and fades out as the camera pulls back.
+- 92b2e11: The page on who Pikku is now shows only what Pikku has added: what it has become, worked out, is curious about, wonders about and has come to think. The persona Pikku began with is no longer printed there.
+- cbee1c4: Fixed the diary, and any other page of the viewer, going blank for up to five minutes after a release. The world now takes up a new version as soon as the site does, and a page that cannot be drawn says so and leaves the island on the screen.
+
 ## 1.0.0
 
 ### Major Changes
