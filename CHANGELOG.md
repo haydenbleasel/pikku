@@ -1,5 +1,15 @@
 # pikku
 
+## 1.0.2
+
+### Patch Changes
+
+- 7704ab0: Pikku can now tell when a gift is from someone who has left one before. When the name on a gift was on an earlier one, Pikku is told how many things that name has left, what the last was and how long ago. It goes by the name alone, whatever its capitals, and only Pikku is told: the line in the diary is the same as ever.
+- ff1fd2b: Pikku now hears of a gift as soon as it has been looked at. The news used to wait for whatever Pikku had gone on to do, and for the whole of a sleep if bedtime came first, so a gift could seem to get no reaction. Now the mind's turn waits the few seconds a look takes, a Pikku that is only sitting quietly is told at once, and each gift is heard of on a turn of its own.
+- 901fe14: The island no longer goes pale blue when its window changes size, or flashes now and then as it runs. The picture was emptied whenever its size or sharpness changed and stayed empty until the next frame, which was every frame while a window's edge was dragged. It now takes up a new size only as a frame is drawn, and is stretched while the edge is dragged in place of being made again at every size. When the island is built again for a slower device or a new month, the last picture stays up until the new one is ready.
+- 9dc5bd3: A visitor may now leave Pikku one thing a day, where it used to be three. A note or picture that is turned away at the door is not counted as the day's gift, so it can be tried again, three times a day in all. Once the day's gift is left, the gifts page puts the form away and says to come back tomorrow.
+- a8a7b94: What Pikku says out loud now shows over its head, in a bubble with quotation marks round it, under whatever Pikku is thinking. It used to be seen only in the diary's list of what happened.
+
 ## 1.0.1
 
 ### Patch Changes
