@@ -1,5 +1,17 @@
 # pikku
 
+## 1.0.5
+
+### Patch Changes
+
+- e2a2a7e: Pikku is told of the day's thing as a day's making done, and not as a limit of one a day. Once it is made, every turn says what was made today, by name, wherever Pikku is, so Pikku no longer walks to the Shed with a new idea to find the workbench put away. A later idea is told as one that keeps until tomorrow, and if Pikku asks for a second thing all the same, the diary says Pikku came to the workbench with another idea and kept it for tomorrow.
+- 5c9cfae: A round button at the bottom right of the island, with GitHub's mark on it, opens Pikku's code in a new tab. On a phone it is under the heart, as the last of the buttons down the side.
+- 950f863: A post on X that calls anyone besides Pikku is now let go at the door, an answer to Pikku included. X sends an answer to everyone the post it answers called, so a stranger could have had Pikku write to accounts that never wrote to it, or to someone who had asked Pikku to stop, by naming them beside Pikku. An answer now reaches the one who wrote and nobody else.
+- 2173da6: The rabbits, frogs, birds and fish have far more to be seen doing. There were four things for each kind, so Pikku was told the same few over and over. Now 212 are written, some of them for one lot alone, and what Pikku is told after sitting with them goes by the rain, the heat and the wind, the ends of the day, the dark and the moon, and for the fish the tide. A lot is not seen doing the same thing twice close together.
+- 150ff12: Pikku can have an account on X. Given one, Pikku carries a small phone and can write a post of its own or answer someone who wrote to it there, in its own words, wherever it is on the island. A post is one line with no web address that calls nobody, it is checked before it goes, and it is sent once. What is written to Pikku is read every quarter of an hour, sifted, tidied, checked and shown to the judge of gifts before Pikku hears of any of it, and someone who asks Pikku to stop is not answered again. Pikku writes three posts and a hundred answers a day at most.
+  
+  It is off until whoever runs Pikku sets `X_HANDLE` and the app's two keys, `X_CLIENT_ID` and `X_CLIENT_SECRET`, and signs Pikku in from the admin page, which has a part for X. A Pikku without an account is told nothing of X. The docs have two new pages: A name on X, and Giving Pikku a name on X.
+
 ## 1.0.4
 
 ### Patch Changes
