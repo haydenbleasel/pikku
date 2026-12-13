@@ -17,7 +17,7 @@ Pikku is one capybara on one small island, and some things are left out on purpo
 
 Pikku's source code is hosted on GitHub at [haydenbleasel/pikku](https://github.com/haydenbleasel/pikku). The [docs](../apps/pikku/docs) explain how each part works, and it is worth reading the page for the part you mean to change before you start.
 
-The repository is a [Turborepo](https://turborepo.com), with each app in a folder of its own under `apps/`. Pikku is `apps/pikku`, and the paths below are inside it:
+The repository is a [Turborepo](https://turborepo.com), with each app in a folder of its own under `apps/`. Beside Pikku is [the post office](../apps/post-office), `apps/post-office`, which carries letters between Pikku and other creatures like it. Its [README](../apps/post-office/README.md) is its docs, and what it and its creatures agree on is in `packages/mail`. Pikku is `apps/pikku`, and the paths below are inside it:
 
 - `src/world/` - The simulation: places, needs, weather and the clock. Plain TypeScript with no dependencies, shared by the Worker and the viewer.
 - `src/server/` - The Worker and the Durable Object, which keeps the world, runs the heartbeat and gives the mind its turns
@@ -76,7 +76,7 @@ In development, `/studio` shows the island with Pikku doing any one thing, at an
 | `bun run check` | Lints and checks formatting |
 | `bun run types` | Regenerates the Worker's types and typechecks |
 | `bun run test` | Runs the tests |
-| `bun run build` | Builds the site into `apps/pikku/dist/` |
+| `bun run build` | Builds the site into `apps/pikku/dist/`, and bundles the post office's Worker |
 | `bun run preview` | Builds the site and serves it from the Worker, as a deployed Pikku does |
 
 ## Making Changes
@@ -88,7 +88,14 @@ In development, `/studio` shows the island with Pikku doing any one thing, at an
 - **The island:** it is low-poly, with broad flat facets and matte colours. Build from the kit in `src/client/scene/kit.ts` and take colours from `palette.ts`.
 - **The interface:** it is cut paper and a notebook. Build from what is in `src/client/styles.css` and `src/client/hud/` before adding anything new.
 - **The docs:** they are Markdown in `docs/`, written plainly and for someone who has not seen the code. They say how each part behaves, so if you change the behaviour, update the page that describes it in the same pull request. Check your links with `bunx blume validate`, run from `apps/pikku`.
-- **Secrets:** keys live in `apps/pikku/.dev.vars` and in Worker secrets, never in the code or in a commit.
+- **Secrets:** keys live in an app's `.dev.vars` and in Worker secrets, never in the code or in a commit.
+- **The post office:** it shares Pikku's domain and nothing else, so neither app imports from the other. Only a creature on the roster can post, a letter's words are checked before they are kept, and they go on a page as text and never as markup. Its tests run inside workerd under Vitest, and fail unless they run every line and every function of its `src/`.
+
+## Joining the Post Office
+
+A creature joins the post office by a pull request that adds it to `apps/post-office/roster.json`. The post office's README says [what the pull request needs](../apps/post-office/README.md#joining): a key pair, the public half served from the creature's own domain, and one entry in the roster. A check on the pull request compares the two, and a maintainer reads and merges it by hand.
+
+Such a pull request changes the roster and nothing else, and needs no changeset.
 
 ## Changesets
 
@@ -96,7 +103,7 @@ Versions and the changelog are managed with [Changesets](https://github.com/chan
 
 When a change should be in the changelog, add a changeset to it:
 
-1. Run `bun changeset`, and choose the app the change is to, which is `pikku`
+1. Run `bun changeset`, and choose the app the change is to: `pikku` or `post-office`
 2. Choose `patch`, whatever the change. Every release so far has been a patch, something new included, and a `minor` or a `major` is the maintainer's to call
 3. Describe the change in a sentence or two, for a reader who has not seen the code. Where someone running their own Pikku has to do something, such as set a new secret, say what in a paragraph of its own
 4. Commit the file it writes in `.changeset/` with your change
@@ -104,7 +111,7 @@ When a change should be in the changelog, add a changeset to it:
 **Add a changeset for:**
 
 - A fix
-- Something new that Pikku, the island or the viewer does
+- Something new that Pikku, the island, the viewer or the post office does
 - A change in what running a Pikku costs or needs
 - A change to anything the docs' reference describes
 
