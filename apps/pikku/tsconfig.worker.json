@@ -1,7 +1,7 @@
 {
   // The Worker and its Durable Object, plus the tests that run inside the
   // Workers runtime. `worker-configuration.d.ts` comes from `wrangler types`.
-  "extends": "./tsconfig.base.json",
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.worker.tsbuildinfo",
     "lib": ["ES2023"],

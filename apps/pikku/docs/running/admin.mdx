@@ -11,9 +11,9 @@ The page at `/admin` is for whoever runs Pikku. It is not in the menu, it is not
 
 The page opens with the admin secret, which is checked on every request.
 
-Locally, add one of at least sixteen characters to `.dev.vars`:
+Locally, add one of at least sixteen characters to `.dev.vars`, in `apps/pikku`:
 
-```sh title=".dev.vars"
+```sh title="apps/pikku/.dev.vars"
 ADMIN_SECRET=something-long-and-random
 ```
 
@@ -117,9 +117,9 @@ bun run admin remove-gift 0b9f6c1e-52a7-4d0c-9e8b-3a1f5c7d2e4b
 
 With nothing else said, it asks the Pikku on your own machine, with the `ADMIN_SECRET` in `.dev.vars`. If you moved the world's port with `WORLD_PORT`, set it here too.
 
-To ask a deployed Pikku, put its address and its admin secret in a file named `.env.live`, which git ignores, and add `--live`:
+To ask a deployed Pikku, put its address and its admin secret in a file named `.env.live` in `apps/pikku`, which git ignores, and add `--live`:
 
-```sh title=".env.live"
+```sh title="apps/pikku/.env.live"
 PIKKU_URL=https://your-pikku.example
 ADMIN_SECRET=the-deployed-pikku's-admin-secret
 ```

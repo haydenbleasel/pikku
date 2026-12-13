@@ -152,7 +152,9 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: bun run build
 
+      # Blume is Pikku's, and is installed in Pikku's folder.
       - name: Check the docs' links
+        working-directory: apps/pikku
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: bunx blume validate

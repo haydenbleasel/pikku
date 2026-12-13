@@ -2,7 +2,7 @@
   // The viewer: browser code, plus the pure world module it shares with the
   // Worker. The test that loads every file of the code is here too, since the
   // viewer's files are among them and it loads their stand-ins first.
-  "extends": "./tsconfig.base.json",
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],

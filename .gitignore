@@ -11,7 +11,10 @@ dist/
 worker-configuration.d.ts
 
 # testing
-/coverage
+coverage/
+
+# turborepo
+.turbo
 
 # misc
 .DS_Store

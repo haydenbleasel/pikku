@@ -5,7 +5,7 @@ sidebar:
   icon: sliders-horizontal
 ---
 
-Pikku is configured in three places:
+Pikku is configured in three places. The two files are in `apps/pikku`:
 
 - **`wrangler.jsonc`** holds the Worker's settings that are safe to commit.
 - **Secrets** are set with Wrangler and kept by Cloudflare.
@@ -44,7 +44,7 @@ The first two are named as required in `wrangler.jsonc`, and are given with the 
 
 Locally, the first two go in `.dev.vars`. The third is not needed there, as the check for a person uses Cloudflare's testing keys on `localhost`. The rest are not read there: Wrangler hands a local Worker only the secrets that are named as required. So a Pikku on your own machine sends no word of trouble and has no name on X.
 
-```sh title=".dev.vars"
+```sh title="apps/pikku/.dev.vars"
 OPENAI_API_KEY=sk-...
 ADMIN_SECRET=something-long-and-random
 ```
@@ -83,7 +83,7 @@ Keep keys out of the repo. `.dev.vars` and every `.env` file are ignored by git.
 | `title`, `description` | The site's name and its one-line description |
 | `github` | The repository the docs' "Edit on GitHub" links point at |
 | `navigation.tabs` | The tabs across the top of the docs: World, which goes back to the island, Docs, API and Changelog. Each keeps its section's pages to its own sidebar |
-| `reference` | [The API's reference](/api), built from `openapi.yaml` at the top of the repository: a page for each request, under `/api`. Its pages only describe. `playground` is `false`, which leaves out the panel that would send a request from the page |
+| `reference` | [The API's reference](/api), built from `openapi.yaml` in `apps/pikku`: a page for each request, under `/api`. Its pages only describe. `playground` is `false`, which leaves out the panel that would send a request from the page |
 | `content.sources` | Where the pages come from: the docs from `docs/`, and [the changelog](/changelog) from the repository's releases on GitHub |
 | `changelog` | The line that describes the changelog on its own page and where it is shared |
 | `redirects` | Old addresses that have moved: the page that described the API by hand now goes to the reference |

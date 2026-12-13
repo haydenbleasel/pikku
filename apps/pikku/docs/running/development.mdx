@@ -12,6 +12,12 @@ bun install
 bun run dev
 ```
 
+## Where Pikku is in the repository
+
+The repository is a [Turborepo](https://turborepo.com), with each app in a folder of its own under `apps/`. Pikku is `apps/pikku`, and every path in these docs is inside that folder unless it begins with `apps/` or `.github/`.
+
+The commands below are run from the top of the repository, and Turborepo runs each in every app. A few things are Pikku's alone and are run from `apps/pikku`: Wrangler, Blume, and a script of Pikku's with an option of its own. Each page says so where it comes up.
+
 ## What `bun run dev` starts
 
 Two things, from one command.
@@ -24,42 +30,44 @@ The site passes on to the Worker what is the world's to answer: the live connect
 To move either:
 
 ```sh
-WORLD_PORT=8799 bun run dev --port 5199
+WORLD_PORT=8799 bun run --cwd apps/pikku dev --port 5199
 ```
 
-`WORLD_PORT` moves the Worker, and `--port` moves the site. Two checkouts can run side by side this way, each with a world of its own.
+`WORLD_PORT` moves the Worker, and `--port` moves the site. This runs Pikku's own script in its folder, because an option given to `bun run dev` at the top of the repository goes to Turborepo and not to Blume. Two checkouts can run side by side this way, each with a world of its own.
 
-The world is saved under `.wrangler/state` in the project folder, and carries on from where it was when you start again. Delete that folder to begin a new world.
+The world is saved under `apps/pikku/.wrangler/state`, and carries on from where it was when you start again. Delete that folder to begin a new world.
 
 ## Commands
 
 | Command | What it does |
 | --- | --- |
 | `bun run dev` | Runs the site and the Worker together |
-| `bun run build` | Builds the site into `dist/`: its pages, and the Worker that serves them |
+| `bun run build` | Builds the site into `apps/pikku/dist/`: its pages, and the Worker that serves them |
 | `bun run preview` | Builds the site and serves it from the Worker, as a deployed Pikku does |
 | `bun run test` | Runs the tests |
 | `bun run check` | Lints and checks formatting, with [Ultracite](https://www.ultracite.ai) |
 | `bun run fix` | Fixes what it can of both |
 | `bun run types` | Regenerates the Worker's types and typechecks. Rerun it after changing `wrangler.jsonc` |
-| `bun run deploy` | Builds the site and deploys the Worker. See [Deploying](/docs/running/deploying) |
+| `bun run --cwd apps/pikku deploy` | Builds the site and deploys the Worker. See [Deploying](/docs/running/deploying) |
 | `bun run admin` | Looks after a running Pikku from the terminal. See [The admin page](/docs/running/admin#from-the-command-line) |
 
 A pre-commit hook runs `check`, `test` and `types`.
 
+Turborepo keeps the result of `test` and of `types` for an app whose files have not changed since, and says `cache hit` where it would have run them again. Add `--force` to run them anyway.
+
 :::note
 
-`bun run build` will not run while `bun run dev` is running in the same folder. Stop the dev server first, or check a build with `bunx blume build --isolated`.
+`bun run build` will not run while `bun run dev` is running in the same folder. Stop the dev server first, or check a build with `bunx blume build --isolated`, run from `apps/pikku`.
 
 :::
 
 ## Settings for one machine
 
-Settings that are yours alone go in a file named `.dev.vars` at the top of the project. Git ignores it. Restart `bun run dev` after changing it.
+Settings that are yours alone go in a file named `.dev.vars` in `apps/pikku`. Git ignores it. Restart `bun run dev` after changing it.
 
 It is the only place the world on your machine takes them from. Nothing is read from a `.env` file or from your shell, so a key for OpenAI that is exported there gives Pikku no mind and costs nothing.
 
-```sh title=".dev.vars"
+```sh title="apps/pikku/.dev.vars"
 # Give Pikku a mind. Without it the stand-in runs, which costs nothing.
 OPENAI_API_KEY=sk-...
 
@@ -136,7 +144,7 @@ The tests are in `test/`, in folders that match `src/`.
 - **`test/world/`, `test/server/`, `test/client/`** and the folders beside them run with `bun test`. The viewer's components and hooks are among them: each is drawn on a page in a stand-in browser, happy-dom, which `test/client/page.ts` puts in place for one file of tests at a time.
 - **`test/agent/`** tests the Durable Object. It needs the Workers runtime, so it runs after the rest, inside workerd, under Vitest.
 
-`bun test` runs the first lot alone, and `bunx vitest run` the second.
+From `apps/pikku`, `bun test` runs the first lot alone, and `bunx vitest run` the second.
 
 `bun run test` also measures how much of the code each lot ran, and fails unless that is all of it: every line and every function of each file. The tables it prints name any line that was missed.
 
@@ -154,9 +162,11 @@ bun run preview
 
 This builds the site and serves it from the Worker alone, on port 8787, with no dev server in front. It is what a deployed Pikku is, on your machine.
 
-A preview takes its settings from `.dev.vars` at the top of the project, as development does, so it has the same clock and the same mind. A build also leaves a copy of the file beside the built Worker, in `dist/server/`, which is read only if Wrangler is pointed at the built config itself. The copy stays on your machine: git ignores `dist/`, and a deploy does not send it.
+A preview takes its settings from `apps/pikku/.dev.vars`, as development does, so it has the same clock and the same mind. A build also leaves a copy of the file beside the built Worker, in `dist/server/`, which is read only if Wrangler is pointed at the built config itself. The copy stays on your machine: git ignores `dist/`, and a deploy does not send it.
 
 ## Where things are
+
+Inside `apps/pikku`:
 
 | Path | What |
 | --- | --- |

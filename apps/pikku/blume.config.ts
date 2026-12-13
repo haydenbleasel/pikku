@@ -165,8 +165,10 @@ export default defineConfig({
   },
 
   // The repository link in the docs' footer, and each page's link to its
-  // source.
+  // source. The repository holds more than Pikku, so the link is told where
+  // in it Pikku is.
   github: {
+    dir: "apps/pikku",
     owner: OWNER,
     repo: REPOSITORY,
   },

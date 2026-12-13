@@ -65,8 +65,10 @@ jobs:
         run: bun run build
 
       # Only this step holds Cloudflare's token, and it runs Wrangler alone,
-      # on what the step before it built.
+      # on what the step before it built. Wrangler is installed in Pikku's
+      # folder, which is where the build left the Worker and its config.
       - name: Deploy the Worker
+        working-directory: apps/pikku
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

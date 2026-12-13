@@ -19,7 +19,7 @@ An account on X for Pikku to post from is something more, and can wait until Pik
 
 ## Make it yours
 
-Four things in the repo point at `pikku.world`. Change them before you deploy.
+Four things in the repo point at `pikku.world`. Change them before you deploy. All three files are in `apps/pikku`.
 
 | File | Setting | Change it to |
 | --- | --- | --- |
@@ -31,6 +31,8 @@ Four things in the repo point at `pikku.world`. Change them before you deploy.
 You may also want another `name` for the Worker in `wrangler.jsonc`, and to point `github`, the `footer` and the names under `seo` in `blume.config.ts` at your own. [The changelog](/changelog) is read from the releases of the repository that `OWNER` and `REPOSITORY` name in `blume.config.ts`, so until those are yours it shows Pikku's.
 
 ## Deploy
+
+Run every command on this page from `apps/pikku`. Wrangler is installed there, and it is where the Worker's config is.
 
 <Steps>
   <Step title="Log in to Cloudflare">
@@ -53,7 +55,7 @@ The Worker is bound to this bucket. Pictures of what Pikku makes are kept there,
 
 `wrangler.jsonc` names two secrets the Worker cannot do without, and Wrangler will not deploy a new Worker until it has both. Put them in a file that git ignores, such as `.env.deploy`:
 
-```sh title=".env.deploy"
+```sh title="apps/pikku/.env.deploy"
 OPENAI_API_KEY=sk-...
 ADMIN_SECRET=...
 ```

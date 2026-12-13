@@ -53,12 +53,12 @@ The world also runs in real time, on the island's clock, which is California's. 
 
 ## Make it livelier
 
-All three of these go in a file named `.dev.vars` at the top of the project, which git ignores. Restart `bun run dev` after changing it.
+All three of these go in a file named `.dev.vars` in `apps/pikku`, which is the folder Pikku is in. Git ignores the file. Restart `bun run dev` after changing it.
 
 <Steps>
   <Step title="Speed the clock up">
 
-```sh title=".dev.vars"
+```sh title="apps/pikku/.dev.vars"
 CLOCK_SCALE=24
 ```
 
@@ -67,7 +67,7 @@ At 24 a whole day passes in an hour. See [A faster clock](/docs/running/developm
   </Step>
   <Step title="Give Pikku a mind">
 
-```sh title=".dev.vars"
+```sh title="apps/pikku/.dev.vars"
 OPENAI_API_KEY=sk-...
 ```
 
@@ -76,7 +76,7 @@ With a key that has access to OpenAI's Agents API, Pikku thinks with a model. Th
   </Step>
   <Step title="Open the admin page">
 
-```sh title=".dev.vars"
+```sh title="apps/pikku/.dev.vars"
 ADMIN_SECRET=something-long-and-random
 ```
 

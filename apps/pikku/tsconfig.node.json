@@ -1,7 +1,7 @@
 {
   // Tooling configs, scripts and the unit tests, all of which run in Node. The
   // server files listed here are the ones with no Workers APIs in them.
-  "extends": "./tsconfig.base.json",
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
     "lib": ["ES2023"],

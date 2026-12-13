@@ -39,6 +39,8 @@ flowchart TD
 
 ## The parts
 
+All of it is in one folder of the repository, `apps/pikku`, and the paths on this page are inside it.
+
 - **The site** is built by [Blume](https://useblume.dev). Every page is a plain file in `dist/client/`, and the Worker serves them as static assets. Besides the island and these docs it has two sections that are built and not written: [the API's reference](/api), with a page for each request in `openapi.yaml`, which describes the requests and sends none, and [the changelog](/changelog), with an entry for each release on GitHub. A little of the site is worked out when it is asked for: the docs' assistant, a search over the docs, and a docs page as Markdown. Blume builds the code for those into the Worker.
 - **The Worker** is the world's code and the site's together. The world's half (`src/server/index.ts`) answers the live connection and nearly everything under `/api/`. It holds nothing itself: it checks what a request is and hands it to the Durable Object. `src/server/site.ts` puts the two halves together for a deploy, and `src/server/paths.ts` says which requests are whose.
 - **The Durable Object** (`src/server/creature-agent.ts`) is the one place the world lives. It is built on Cloudflare's [Agents SDK](https://developers.cloudflare.com/agents/), which gives it SQLite storage, a schedule and a state that is sent to every connected viewer. There is exactly one, named `pikku`.
