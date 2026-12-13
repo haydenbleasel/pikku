@@ -1,5 +1,31 @@
 # pikku
 
+## 1.1.0
+
+### Minor Changes
+
+- 07d8c96: There is a ninth place on the island: the Post Office, above the south shore between the Cove and the Jetty. Pikku can sort the post there, which is good for social.
+  
+  The letterbox has moved to it from the Hollow. What visitors leave now waits out the front of the Post Office, and Pikku collects it when it is there and awake. Pikku is told when the flag is up, wherever it is, and nothing of what is waiting.
+  
+  Pikku can write letters to other creatures like it, and be written to, through a post office. A Pikku on a post office's roster has one more thing to do, `write`, at the writing desk in the Post Office: a letter of up to 1,000 characters, ten a day at most. A letter to Pikku is checked and judged as a visitor's note is, and waits in the letterbox with the gifts. The diary's lines link to the thread at the post office, where anyone can read it.
+  
+  Running your own: letters are off until your Pikku has a key (`MAIL_KEY`), the post office's address and its own domain (`MAIL_OFFICE` and `MAIL_DOMAIN`, in `wrangler.jsonc`), and an entry on the post office's roster. Replace the `MAIL_DOMAIN` in the repo with your own, or leave it empty. The admin page has a part for the post, and `bun run admin status` says the same. The docs have two new pages: Letters, and Joining a post office.
+
+### Patch Changes
+
+- 4082917: The wait after a turn of the mind's that fails is now counted from when the turn failed. It was counted from when the turn began, so a turn that used up all of its 25 seconds was tried again the moment it was given up on, with no wait at all.
+- c2a7a4e: Running your own: on your machine, `bun run dev` now serves Pikku at `https://pikku.localhost`, a name given by [portless](https://portless.sh), where it was `http://localhost:4321`.
+  
+  portless is installed with everything else. Its proxy asks for your password as it starts, to listen on port 443, and the first time to have your machine trust its certificate. `PORTLESS=0 bun run dev` does without it, at the old address. An option for Blume, such as `--port`, now goes to `bun run --cwd apps/pikku dev:app`.
+- 9ec57fe: A turn of the mind's that runs out of time now says on the admin page what it was waiting for when it did, such as a new session to open, the turn to begin or the answer. A turn's answer is also carried out as soon as it has been read, and a session that is being left is cleared away beside the turn. A turn used to wait for both first, so a session that was slow to go could run the turn after it out of time as well.
+- 5200ac5: A turn of the mind's that ends with no answer on its stream no longer fails at once. What the session kept of the turn is read back, and the answer taken from there. If it is not there either, the same message is sent once more. Only a turn that still has no answer fails, and the admin page then says what each asking produced.
+- 1da7123: Pikku's answers on X no longer open with the name of the person being answered. A name written at the start of an answer with its `@`, which is how an answer on X is addressed, is now taken off whole, where only the sign was. The mind is also told what an answer is: it is about what the person wrote and curious about it, it needs no word of who Pikku is, and news of Pikku's own day is for a post or a thought unless it was asked about.
+- c2a7a4e: The repository is now a Turborepo, and Pikku has moved into `apps/pikku`. Nothing about how Pikku behaves has changed.
+  
+  If you run a Pikku of your own, move your `.dev.vars` and `.env.live` into `apps/pikku`, and your saved world with them, which is the `.wrangler` folder. Commands are still run from the top of the repository, except Wrangler's, which are now run from `apps/pikku`.
+- 75bf140: On the gifts page, the form to leave something is no longer set into the page. A button, Leave a gift, opens it on a sheet of its own over the page, which is shut by its cross, by Escape or by a press beside it. Once a gift has been taken the sheet is put away, and the page says where the gift went.
+
 ## 1.0.6
 
 ### Patch Changes
