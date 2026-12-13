@@ -64,8 +64,9 @@ A few things the test turned up:
 - **The event stream never carries a turn's token usage.** It is added to the turn about a second after the turn ends, so the cost of a turn has to be asked for afterwards.
 - **An `Idempotency-Key` does not stop a second session being created.** So the server writes down which session it opened, and does not rely on the API to notice a repeat.
 - **More than half of a short turn passes before the model starts.**
+- **A turn can end with nothing on its stream.** Now and then a turn is marked completed with no answer and no other item on the stream. The one whose usage was looked at had been billed for 43 output tokens all the same, which is an answer's worth.
 
-Each of these shaped the mind: sessions are long so that the instructions stay cached, a turn's cost is collected after the turn, and every step is saved so that a restart never opens a second session by mistake. See [The loop](/docs/mind/loop).
+Each of these shaped the mind: sessions are long so that the instructions stay cached, a turn's cost is collected after the turn, every step is saved so that a restart never opens a second session by mistake, and a turn that ends with no answer is read back from its session and, if the answer is not there, asked again. See [The loop](/docs/mind/loop) and [How Pikku decides](/docs/mind/turns#from-answer-to-island).
 
 ## Before changing the mind's code
 

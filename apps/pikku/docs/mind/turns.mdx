@@ -113,10 +113,17 @@ The answer is the action. The model does not call a tool to act, which was measu
 <Steps>
   <Step title="The answer is read">
     If it does not fit, the turn has failed. Pikku does nothing, and the next
-    turn starts a new session. A turn that ends with no answer at all fails the
-    same way. What is kept of it says what the turn produced in the answer's
-    place: how many items of each type, and the last thing the model said while
-    it worked.
+    turn starts a new session.
+
+    Now and then a turn ends with no answer on its stream, though it [may
+    have been billed for one](/docs/reference/agents-api#what-the-documentation-does-not-say).
+    So what the session kept of the turn is read back, and the answer taken
+    from there if it is there. If it is not, the same message is sent once
+    more, in the same session. A turn that still has no answer has failed.
+    What is kept of it says what each asking produced in the answer's place:
+    how many items of each type, and the last thing the model said while it
+    worked.
+
   </Step>
   <Step title="The words are checked">
     The thought, and anything Pikku is to say, look up, make or post, is checked
@@ -127,7 +134,9 @@ The answer is the action. The model does not call a tool to act, which was measu
   </Step>
   <Step title="The world is asked">
     The action is handed to the world, which carries it out or [refuses
-    it](/docs/island/actions#being-refused) with a reason.
+    it](/docs/island/actions#being-refused) with a reason. This comes before
+    anything else the turn has left to do, such as finding out what earlier
+    turns cost.
   </Step>
   <Step title="Everyone is told">
     The thought goes in the diary, the new state of the world is saved, and

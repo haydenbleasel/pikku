@@ -82,4 +82,11 @@ export interface Mind {
    * how its words are checked, so that none can be shown unchecked by default.
    */
   moderate: Moderate;
+  /**
+   * What the turn being taken is waiting for at this moment, in words that
+   * follow "waiting for". It is asked when a turn runs out of time, so that
+   * what is kept of the turn says where the time went. A mind that waits on
+   * nothing leaves it out.
+   */
+  waitingOn?: () => string;
 }

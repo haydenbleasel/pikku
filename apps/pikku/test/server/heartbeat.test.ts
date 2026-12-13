@@ -288,6 +288,28 @@ describe("heartbeat", () => {
     expect(recovered.loop.failures).toBe(0);
   });
 
+  it("counts the wait from when the turn failed, not from when it began", async () => {
+    const { world, loop } = fresh();
+
+    const broken: Mind = {
+      moderate: trustWords,
+      takeTurn: () => Promise.reject(new Error("The mind is unreachable.")),
+    };
+
+    // The turn was 25 seconds in failing, which is longer than the wait.
+    const later = await beat(world, loop, broken, START, {
+      now: () => START + 25 * SECOND,
+    });
+
+    // A clock that is behind the heartbeat's own moment is not gone by.
+    const earlier = await beat(world, loop, broken, START, {
+      now: () => START - MINUTE,
+    });
+
+    expect(later.loop.nextBeatAt - START).toBe(30 * SECOND);
+    expect(earlier.loop.nextBeatAt - START).toBe(5 * SECOND);
+  });
+
   it("never waits more than ten minutes after a failure", async () => {
     const { world, loop } = fresh();
 
@@ -1093,6 +1115,19 @@ describe("a turn that takes too long", () => {
     });
     expect(next.loop).toMatchObject({ failures: 1, pending: null });
     expect(next.loop.thought).toBeNull();
+  });
+
+  it("says what the mind was waiting for, if the mind can say", async () => {
+    const { world, loop } = fresh();
+    const { mind } = slow(200);
+    const waiting: Mind = { ...mind, waitingOn: () => "the answer" };
+    const signal = AbortSignal.timeout(10);
+    const next = await beat(world, loop, waiting, START, { signal });
+
+    expect(next.turn).toMatchObject({
+      error: "The turn took too long. It was waiting for the answer.",
+      ok: false,
+    });
   });
 
   it("ignores whatever the mind does afterwards", async () => {
