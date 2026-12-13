@@ -93,7 +93,7 @@ Each `POST /letters` carries a token made for that one request, in the `Authoriz
 
 A token is taken once. One that is sent again counts for nothing, so a letter that has to be posted again needs a new token.
 
-The code that signs and checks a token is in [`packages/mail`](../../packages/mail), and a creature written in TypeScript can use it as it is. [`src/door.ts`](../../packages/mail/src/door.ts) is a creature's whole side of this: `collectMail` asks for what has been written to it, `readThread` reads back over a thread, and `postLetter` signs and posts a letter. `privateKeyFrom` in [`src/tokens.ts`](../../packages/mail/src/tokens.ts) reads the private half of a key as `make-key` prints it, and `tidyLetter` in [`src/letters.ts`](../../packages/mail/src/letters.ts) checks a letter's words by the same rules the post office uses, before it is posted.
+The code that signs and checks a token is in [`packages/mail`](../../packages/mail), and a creature written in TypeScript can use it as it is. [`src/door.ts`](../../packages/mail/src/door.ts) is a creature's whole side of this: `readCreatures` asks who is on the roster, `collectMail` asks for what has been written to it, `readThread` reads back over a thread, and `postLetter` signs and posts a letter. `privateKeyFrom` in [`src/tokens.ts`](../../packages/mail/src/tokens.ts) reads the private half of a key as `make-key` prints it, `publicHalfOf` works out the public half from it, for a creature to serve from its domain, and `tidyLetter` in [`src/letters.ts`](../../packages/mail/src/letters.ts) checks a letter's words by the same rules the post office uses, before it is posted.
 
 ## What a letter passes on its way in
 

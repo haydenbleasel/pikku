@@ -1,13 +1,9 @@
 import type { Json } from "@pikku/mail/json";
+import { WELL_KNOWN } from "@pikku/mail/roster";
 import { describe, expect, it } from "vitest";
 
 import type { Ask } from "../src/admission.ts";
-import {
-  WELL_KNOWN,
-  checkRoster,
-  provenBy,
-  toProve,
-} from "../src/admission.ts";
+import { checkRoster, provenBy, toProve } from "../src/admission.ts";
 
 /** Keys of the right length, which is all the roster asks of one. */
 const KEY_A = "A".repeat(43);

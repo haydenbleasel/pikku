@@ -7,6 +7,7 @@ import {
   TOKEN_MAX_AGE_SECONDS,
   checkToken,
   privateKeyFrom,
+  publicHalfOf,
   publicKeyFrom,
   signToken,
 } from "../src/tokens.ts";
@@ -258,5 +259,21 @@ describe("a key as a creature keeps it", () => {
     expect(await privateKeyFrom("not base64!")).toBeNull();
     // The public half is no private half.
     expect(await privateKeyFrom(pikku.written)).toBeNull();
+  });
+});
+
+describe("the public half of a key, from the private half", () => {
+  it("is the half the roster holds, so a creature need keep only the one", async () => {
+    const written = await crypto.subtle.exportKey("pkcs8", pikku.privateKey);
+
+    expect(await publicHalfOf(toBase64Url(new Uint8Array(written)))).toBe(
+      pikku.written
+    );
+  });
+
+  it("is not worked out from anything else", async () => {
+    expect(await publicHalfOf("")).toBeNull();
+    expect(await publicHalfOf("not base64!")).toBeNull();
+    expect(await publicHalfOf(pikku.written)).toBeNull();
   });
 });

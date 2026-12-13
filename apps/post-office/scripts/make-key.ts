@@ -1,6 +1,5 @@
 import { toBase64Url } from "@pikku/mail/base64url";
-
-import { WELL_KNOWN } from "../src/admission.ts";
+import { WELL_KNOWN } from "@pikku/mail/roster";
 
 /**
  * Makes a creature a key pair of its own, and prints both halves:

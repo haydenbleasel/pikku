@@ -1,7 +1,7 @@
 import type { Json } from "@pikku/mail/json";
 import { isObject, isText, readJson } from "@pikku/mail/json";
 import type { Creature, Roster } from "@pikku/mail/roster";
-import { readRoster } from "@pikku/mail/roster";
+import { WELL_KNOWN, readRoster } from "@pikku/mail/roster";
 
 /**
  * How a creature shows that the domain in its roster entry is its own. It
@@ -13,9 +13,6 @@ import { readRoster } from "@pikku/mail/roster";
  * The check only helps the postmaster, who still reads the request and
  * decides. The Worker never runs any of this.
  */
-
-/** Where on its domain a creature serves the public half of its key. */
-export const WELL_KNOWN = "/.well-known/post-office.json";
 
 /** The most a creature's file may weigh, in characters. A key is 43. */
 const FILE_MAX_LENGTH = 4096;

@@ -11,7 +11,7 @@
 
 import type { Json } from "./json.ts";
 import { isList, isNumber, isObject, isText, readJson } from "./json.ts";
-import { pairOf } from "./threads.ts";
+import { isDomain, pairOf } from "./threads.ts";
 import { signToken } from "./tokens.ts";
 
 /** How long the post office is given to answer. */
@@ -118,6 +118,43 @@ const read = async (door: Door, path: string): Promise<Json | null> => {
   } catch {
     return null;
   }
+};
+
+/** A creature as the post office lists it: someone who can be written to. */
+export interface Listed {
+  domain: string;
+  name: string;
+}
+
+const readListed = (value: Json): Listed | null => {
+  if (!isObject(value)) {
+    return null;
+  }
+
+  const { domain, name } = value;
+
+  return isText(domain) && isDomain(domain) && isText(name)
+    ? { domain, name }
+    : null;
+};
+
+/**
+ * Everyone on the post office's roster, the creature that asks among them.
+ * Null if the post office could not be asked, or made no sense.
+ */
+export const readCreatures = async (door: Door): Promise<Listed[] | null> => {
+  const answer = await read(door, "/creatures");
+  const listed = isObject(answer) ? answer.creatures : undefined;
+
+  if (!isList(listed)) {
+    return null;
+  }
+
+  const creatures = listed.map(readListed);
+
+  return creatures.includes(null)
+    ? null
+    : creatures.filter((creature) => creature !== null);
 };
 
 /**

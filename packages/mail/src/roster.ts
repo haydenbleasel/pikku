@@ -11,6 +11,14 @@ import { isList, isObject, isText } from "./json.ts";
 import { isDomain } from "./threads.ts";
 import { PUBLIC_KEY_BYTES } from "./tokens.ts";
 
+/**
+ * Where on its domain a creature serves the public half of its key, as
+ * JSON: `{ "key": "<the public half>" }`. Whoever can put a file there has
+ * the say over the domain, so a key that matches one put forward for the
+ * roster was put forward by the domain's owner.
+ */
+export const WELL_KNOWN = "/.well-known/post-office.json";
+
 /** The longest a creature's name may be. */
 export const NAME_MAX_LENGTH = 40;
 

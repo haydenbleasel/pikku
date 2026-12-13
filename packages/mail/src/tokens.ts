@@ -102,6 +102,34 @@ export const publicKeyFrom = async (
 };
 
 /**
+ * The public half of a key, worked out from the private half as a creature
+ * keeps it, and written as the roster holds it. A creature has to serve its
+ * public half from its own domain, and with this it need be given only the
+ * one half, so the two can never disagree. Null if the text is no private
+ * key.
+ */
+export const publicHalfOf = async (text: string): Promise<string | null> => {
+  const bytes = fromBase64Url(text);
+
+  if (bytes === null) {
+    return null;
+  }
+
+  try {
+    const key = await crypto.subtle.importKey("pkcs8", bytes, CURVE, true, [
+      "sign",
+    ]);
+
+    // The `x` of an Ed25519 key written as a JWK is its public half.
+    const halves = await crypto.subtle.exportKey("jwk", key);
+
+    return halves instanceof ArrayBuffer ? null : (halves.x ?? null);
+  } catch {
+    return null;
+  }
+};
+
+/**
  * The private half of a key, from the text a creature keeps it as: the key
  * in the form called PKCS #8, in base64url. Null if the text is no such
  * key. It can sign and do nothing else, and cannot be read back out.

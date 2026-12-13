@@ -1,7 +1,12 @@
 import { beforeAll, describe, expect, it } from "bun:test";
 
 import type { Ask, Door } from "../src/door.ts";
-import { collectMail, postLetter, readThread } from "../src/door.ts";
+import {
+  collectMail,
+  postLetter,
+  readCreatures,
+  readThread,
+} from "../src/door.ts";
 import type { Json } from "../src/json.ts";
 import { checkToken } from "../src/tokens.ts";
 import type { TestCreature } from "./keys.ts";
@@ -68,6 +73,46 @@ const OUTGOING = {
   now: NOW,
   to: "other.example",
 };
+
+describe("asking who can be written to", () => {
+  const ROSTER = [
+    { domain: "pikku.example", name: "Pikku" },
+    { domain: "other.example", name: "Moss" },
+  ];
+
+  it("asks for the roster, and is given each creature's name and domain", async () => {
+    const { ask, asked } = answering({ creatures: ROSTER });
+
+    expect(await readCreatures(door(ask))).toEqual(ROSTER);
+    expect(asked.map(({ address }) => address)).toEqual([
+      "https://mail.example/creatures",
+    ]);
+  });
+
+  it("takes nothing else for a roster", async () => {
+    const answers: Json[] = [
+      { creatures: "everyone" },
+      { roster: ROSTER },
+      { creatures: [...ROSTER, "a stranger"] },
+      { creatures: [{ domain: "other.example" }] },
+      { creatures: [{ domain: "not a domain", name: "Moss" }] },
+      { creatures: [{ domain: 7, name: "Moss" }] },
+    ];
+
+    const read = await Promise.all(
+      answers.map((answer) => readCreatures(door(answering(answer).ask)))
+    );
+
+    expect(read).toEqual(answers.map(() => null));
+  });
+
+  it("has nothing to tell if the post office cannot be asked", async () => {
+    expect(await readCreatures(door(failing))).toBeNull();
+    expect(
+      await readCreatures(door(answering({ creatures: ROSTER }, 503).ask))
+    ).toBeNull();
+  });
+});
 
 describe("collecting mail", () => {
   it("asks for what was written to the creature after the letter it read last", async () => {
