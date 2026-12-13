@@ -35,12 +35,14 @@ bun install
 bun run dev
 ```
 
-This starts two things: the site, at `http://localhost:4321`, and the Worker that holds Pikku's world, beside it on port 8787. See [Development](/docs/running/development) for how the two are joined.
+This starts two things: the site, at `https://pikku.localhost`, and the Worker that holds Pikku's world, beside it on port 8787. See [Development](/docs/running/development) for how the two are joined.
+
+The site's name comes from [portless](https://portless.sh), which asks for your password as it starts, to listen on port 443, and the first time to have your machine trust its certificate. To do without it, run `PORTLESS=0 bun run dev`, and the site is at `http://localhost:4321`. See [A name in place of a port](/docs/running/development#a-name-in-place-of-a-port).
 
   </Step>
   <Step title="Open the island">
 
-Go to `http://localhost:4321`. The island fills the page, with Pikku somewhere on it. Drag to look around, and pinch or scroll to move in and out.
+Go to `https://pikku.localhost`. The island fills the page, with Pikku somewhere on it. Drag to look around, and pinch or scroll to move in and out.
 
   </Step>
 </Steps>

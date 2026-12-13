@@ -39,7 +39,7 @@ The repository is a [Turborepo](https://turborepo.com), with each app in a folde
 1. Fork the repository on GitHub
 2. Clone your fork: `git clone https://github.com/YOUR_USERNAME/pikku.git`
 3. Install dependencies: `bun install`. You need [Bun](https://bun.sh) and Node.js 22.23.4 or newer.
-4. Run it: `bun run dev`. The site is at `http://localhost:4321`, and the Worker runs beside it.
+4. Run it: `bun run dev`. The site is at `https://pikku.localhost`, and the Worker runs beside it. [portless](https://portless.sh) gives the site that name, and asks for your password as it starts. `PORTLESS=0 bun run dev` does without it, at `http://localhost:4321`
 5. Create a new branch for your feature or bug fix: `git checkout -b feature/your-feature-name`
 6. Make your changes
 7. Run the checks: `bun run fix`, `bun run check`, `bun run types`, `bun run test`

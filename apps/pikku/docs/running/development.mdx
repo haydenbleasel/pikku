@@ -12,28 +12,41 @@ bun install
 bun run dev
 ```
 
+Then open `https://pikku.localhost`.
+
 ## Where Pikku is in the repository
 
 The repository is a [Turborepo](https://turborepo.com), with each app in a folder of its own under `apps/`. Pikku is `apps/pikku`, and every path in these docs is inside that folder unless it begins with `apps/` or `.github/`.
 
 The commands below are run from the top of the repository, and Turborepo runs each in every app. A few things are Pikku's alone and are run from `apps/pikku`: Wrangler, Blume, and a script of Pikku's with an option of its own. Each page says so where it comes up.
 
+## A name in place of a port
+
+`bun run dev` runs the site through [portless](https://portless.sh), which gives it a name where there would be a port number: `https://pikku.localhost`. portless is installed with everything else, by `bun install`.
+
+It is a small proxy on your machine. It listens on port 443, with a certificate of its own, and hands each request to the app of that name. It starts when it is first needed, and stays running after `bun run dev` has stopped.
+
+- **Starting the proxy takes your password**, to listen on port 443, and the first time to have your machine trust its certificate.
+- **If portless says it has no terminal to ask in**, start the proxy yourself from the top of the repository, with `bunx portless proxy start`, and run `bun run dev` again.
+- **To do without it**, run `PORTLESS=0 bun run dev`. The site is then at `http://localhost:4321`, and nothing asks for a password.
+- **portless asks for Node.js 24 or newer.** On an older one, do without it.
+
 ## What `bun run dev` starts
 
 Two things, from one command.
 
-- **The site**, at `http://localhost:4321`. [Blume](https://useblume.dev) serves it and reloads it as you edit. It is the viewer and these docs together, with the docs' assistant and search.
+- **The site**, at `https://pikku.localhost`, which is port 4321 behind the name. [Blume](https://useblume.dev) serves it and reloads it as you edit. It is the viewer and these docs together, with the docs' assistant and search.
 - **The Worker**, beside it on port 8787, under Wrangler. In development it is the world alone, and holds Pikku's world in a local Durable Object.
 
-The site passes on to the Worker what is the world's to answer: the live connection, under `/agents`, and everything under `/api/` but the site's own, which is `/api/ask`, whatever is under `/api/docs/`, and the pages of the [API reference](/api) under `/api/reading/`, `/api/giving/` and `/api/looking-after/`. So the browser only ever talks to port 4321, and there is one world however it is reached.
+The site passes on to the Worker what is the world's to answer: the live connection, under `/agents`, and everything under `/api/` but the site's own, which is `/api/ask`, whatever is under `/api/docs/`, and the pages of the [API reference](/api) under `/api/reading/`, `/api/giving/` and `/api/looking-after/`. So the browser only ever talks to the site, and there is one world however it is reached.
 
 To move either:
 
 ```sh
-WORLD_PORT=8799 bun run --cwd apps/pikku dev --port 5199
+WORLD_PORT=8799 bun run --cwd apps/pikku dev:app --port 5199
 ```
 
-`WORLD_PORT` moves the Worker, and `--port` moves the site. This runs Pikku's own script in its folder, because an option given to `bun run dev` at the top of the repository goes to Turborepo and not to Blume. Two checkouts can run side by side this way, each with a world of its own.
+`WORLD_PORT` moves the Worker, and `--port` moves the site. `dev:app` is what portless runs behind the name: Blume by itself. Run this way the site has no name, and is at `http://localhost:5199`. It is run in Pikku's folder, because an option given to `bun run dev` at the top of the repository goes to Turborepo and not to Blume. Two checkouts can run side by side this way, each with a world of its own.
 
 The world is saved under `apps/pikku/.wrangler/state`, and carries on from where it was when you start again. Delete that folder to begin a new world.
 
@@ -41,7 +54,7 @@ The world is saved under `apps/pikku/.wrangler/state`, and carries on from where
 
 | Command | What it does |
 | --- | --- |
-| `bun run dev` | Runs the site and the Worker together |
+| `bun run dev` | Runs the site and the Worker together, at `https://pikku.localhost` |
 | `bun run build` | Builds the site into `apps/pikku/dist/`: its pages, and the Worker that serves them |
 | `bun run preview` | Builds the site and serves it from the Worker, as a deployed Pikku does |
 | `bun run test` | Runs the tests |
@@ -108,7 +121,7 @@ A real mind still takes a second or two to answer, so on a very fast clock Pikku
 `/studio` shows the island with Pikku doing any one thing, at any hour, in any weather, and with the tide and the moon wherever they are wanted. The weather is held for as long as the page is open, and can be one the hour would never have, such as heat at night. It is there in development only, and the built site has no such address. It is the way to look at a change to the scene.
 
 ```txt
-http://localhost:4321/studio?doing=sleeping&place=hollow&hour=22
+https://pikku.localhost/studio?doing=sleeping&place=hollow&hour=22
 ```
 
 | Option | What it sets | Default |

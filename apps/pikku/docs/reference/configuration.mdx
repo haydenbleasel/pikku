@@ -110,7 +110,8 @@ Nothing is sent from the reference. Blume can put a "Try it" panel on each reque
 | Setting | Where | What it does |
 | --- | --- | --- |
 | `WORLD_PORT` | The environment, as in `WORLD_PORT=8799 bun run dev` | The port the Worker runs on beside the site. 8787 unless set |
-| `--port` | After `bun run dev` | The port the site is served on. 4321 unless set |
+| `--port` | After `bun run --cwd apps/pikku dev:app` | The port the site is served on, when it is run [without its name](/docs/running/development#a-name-in-place-of-a-port). 4321 unless set |
+| `PORTLESS` | The environment, as in `PORTLESS=0 bun run dev` | `0` runs the site without portless, at `http://localhost:4321` and not `https://pikku.localhost` |
 
 ## What is not a setting
 

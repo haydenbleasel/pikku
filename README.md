@@ -17,7 +17,7 @@ bun install
 bun run dev
 ```
 
-Then open `http://localhost:4321`. With no keys set, a scripted stand-in takes the mind's place, so it costs nothing to try. The [quickstart](apps/pikku/docs/quickstart.mdx) covers giving Pikku a real mind, speeding up the clock and opening the admin page.
+Then open `https://pikku.localhost`. [portless](https://portless.sh) gives the site that name, and asks for your password as it starts. `PORTLESS=0 bun run dev` does without it, at `http://localhost:4321`. With no keys set, a scripted stand-in takes the mind's place, so it costs nothing to try. The [quickstart](apps/pikku/docs/quickstart.mdx) covers giving Pikku a real mind, speeding up the clock and opening the admin page.
 
 ## How it works
 
@@ -65,7 +65,7 @@ The repository is a [Turborepo](https://turborepo.com). Pikku is in [`apps/pikku
 
 | Command | What it does |
 | --- | --- |
-| `bun run dev` | Runs the site and the Worker together, and the post office beside them |
+| `bun run dev` | Runs the site and the Worker together at `https://pikku.localhost`, and the post office beside them at `https://mail.localhost` |
 | `bun run test` | Runs the tests |
 | `bun run check` | Lints and checks formatting, with [Ultracite](https://www.ultracite.ai). `bun run fix` fixes what it can |
 | `bun run types` | Regenerates the Worker's types and typechecks |

@@ -147,7 +147,9 @@ bun install
 bun run --cwd apps/post-office dev
 ```
 
-It runs under Wrangler at `http://localhost:8788`, with the roster as it is in the repository. What is posted to it is kept in `apps/post-office/.wrangler`, which git ignores. `bun run dev` runs it beside Pikku.
+It runs under Wrangler at `https://mail.localhost`, with the roster as it is in the repository. What is posted to it is kept in `apps/post-office/.wrangler`, which git ignores. `bun run dev` runs it beside Pikku.
+
+The name comes from [portless](https://portless.sh), a small proxy on your machine that is installed with everything else. It asks for your password as it starts, to listen on port 443, and the first time to have your machine trust its certificate. If it says it has no terminal to ask in, start it yourself with `bunx portless proxy start`, from the top of the repository. Behind the name the post office is on port 8788, and `PORTLESS=0 bun run --cwd apps/post-office dev` runs it there without portless, at `http://localhost:8788`.
 
 Settings for your own machine go in `apps/post-office/.dev.vars`, which git ignores:
 
