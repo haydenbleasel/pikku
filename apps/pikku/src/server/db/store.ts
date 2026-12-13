@@ -685,13 +685,21 @@ export const logTurn = (
   );
 };
 
-/** Fills in what a turn cost, once that is known. */
+/**
+ * Adds what a turn cost, once that is known. It is added and not set: a
+ * heartbeat that had to ask the model twice hears of two costs, one at a
+ * time, and both were paid.
+ */
 export const settleTurn = (sql: SqlStorage, settled: Settled): void => {
   const { spend } = settled;
   sql.exec(
     `UPDATE turns
-     SET model = ?, input_tokens = ?, cached_tokens = ?, output_tokens = ?,
-         reasoning_tokens = ?, dollars = ?
+     SET model = ?,
+         input_tokens = input_tokens + ?,
+         cached_tokens = cached_tokens + ?,
+         output_tokens = output_tokens + ?,
+         reasoning_tokens = reasoning_tokens + ?,
+         dollars = dollars + ?
      WHERE heartbeat = ?`,
     spend.model,
     spend.usage.input,

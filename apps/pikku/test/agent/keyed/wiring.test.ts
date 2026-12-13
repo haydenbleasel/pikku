@@ -248,6 +248,38 @@ describe("the mind of a world with a key", () => {
     // Both turns were taken in the one session.
     expect(pretend.api.created.size).toBe(1);
   });
+
+  it("adds up what a heartbeat cost when it had to ask twice", async () => {
+    // The first asking ends having produced nothing, so it is asked again.
+    const pretend = pretendOpenAi((asked) =>
+      asked.turn === 0 ? { nothing: true, text: "" } : toThePatch(asked)
+    );
+
+    const costs = await runInDurableObject(
+      env.CreatureAgent.getByName("paying-twice"),
+      async (agent: CreatureAgent, state) => {
+        await agent.onStart();
+        agent.useClient(pretend.client);
+        const morning = nextDayAt(Date.now());
+        await agent.beatAt(morning);
+        await agent.beatAt(morning + WALK_MS);
+
+        return costsIn(state.storage.sql, "turns");
+      }
+    );
+
+    const [first] = costs;
+
+    expect(costs).toHaveLength(2);
+    expect(pretend.asked).toHaveLength(3);
+    // Two askings, of 3,000 tokens and then 3,400, and forty written by each.
+    expect(first).toMatchObject({
+      input_tokens: 6400,
+      model: MODELS.mind,
+      output_tokens: 80,
+    });
+    expect(first?.dollars).toBeCloseTo(priced(first, MODELS.mind), 9);
+  });
 });
 
 /** A mind that stays at home, where the letterbox is. */

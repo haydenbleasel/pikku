@@ -32,7 +32,9 @@ A heartbeat first brings the world up to the present: needs drift, the weather m
 
 The tick starts a heartbeat when one is due and returns at once, so a slow turn holds nothing else up. Only one turn is ever under way.
 
-A turn that runs past 25 seconds is given up on and counts as a blank moment: Pikku does nothing, and the world carries on. No single request to the model's API may take longer than 20 seconds.
+A turn that runs past 25 seconds is given up on and counts as a blank moment: Pikku does nothing, and the world carries on. No single request to the model's API may take longer than 20 seconds. What is kept of a turn that ran out of time says what it was waiting for when it did: a new session to open, the turn to begin, the answer, the session to go idle, and so on.
+
+A session that is being left is cleared away beside the turn, and no turn waits for that. A session is left when a day ends or when something has gone wrong with it, and one that has gone wrong can be slow to stop.
 
 ## Nothing happens twice
 
@@ -47,7 +49,7 @@ A turn that is started three times without ending is given up on.
 
 ## When a turn fails
 
-A failed turn is a blank moment and nothing more. The loop waits five seconds before trying again, and doubles the wait each time a turn fails in a row, up to ten minutes.
+A failed turn is a blank moment and nothing more. The loop waits five seconds before trying again, and doubles the wait each time a turn fails in a row, up to ten minutes. The wait is counted from when the turn failed, so a turn that used up all its time is waited after like any other.
 
 A turn that fails, or is cut short by a restart, also ends its session. The next turn starts a new one and is told what Pikku was last thinking.
 
@@ -61,7 +63,7 @@ The same is true of every other line a model writes that is shown to anyone: a m
 
 ## Spending has a ceiling
 
-What each turn costs is logged, worked out from the tokens it used and the model's price.
+What each turn costs is logged, worked out from the tokens it used and the model's price. A turn that had to [ask the model twice](/docs/mind/turns#from-answer-to-island) is logged with what both askings cost.
 
 - **A daily limit.** Once the day's total reaches `DAILY_BUDGET_DOLLARS`, Pikku goes to bed and sleeps until the first waking after the next spending day begins. Money is real, so its day is a real one: midnight to midnight UTC, however fast the island's clock is running.
 - **A limit on every session.** Each session the server opens carries a spending limit of its own, enforced by the API: a dollar for the mind's session, fifty cents for a night's remembering, twenty-five cents for making a thing, ten cents for a look at the web and five cents for judging a gift. A session normally spends a small fraction of its limit.

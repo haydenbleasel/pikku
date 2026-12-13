@@ -2824,6 +2824,8 @@ export class CreatureAgent extends Agent<Env, ViewerState | null> {
     await beat(world, loop, this.#mind, at, {
       barred: (action, when) =>
         this.#barred(action, when, dayNumber(world.creature, when)),
+      // The wait after a turn that fails is counted from when it failed.
+      now: () => this.#now(),
       progress: {
         resultOf: (callId) => findAction(this.#sql, callId),
         save,
