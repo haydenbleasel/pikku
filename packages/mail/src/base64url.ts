@@ -39,6 +39,9 @@ export const fromBase64Url = (text: string): Uint8Array<ArrayBuffer> | null => {
   }
 };
 
-/** Text as the bytes it is sent as. */
+/**
+ * Text as the bytes it is sent as. They are copied into bytes of their own,
+ * which is what every runtime's signing and hashing will take.
+ */
 export const bytesOf = (text: string): Uint8Array<ArrayBuffer> =>
-  new TextEncoder().encode(text);
+  Uint8Array.from(new TextEncoder().encode(text));

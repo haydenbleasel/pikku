@@ -19,6 +19,9 @@ export const isText = (value: Json | undefined): value is string =>
 export const isNumber = (value: Json | undefined): value is number =>
   typeof value === "number";
 
+export const isBoolean = (value: Json | undefined): value is boolean =>
+  typeof value === "boolean";
+
 export const isList = (value: Json | undefined): value is Json[] =>
   Array.isArray(value);
 

@@ -8,6 +8,13 @@
 /** The most characters a letter may have. */
 export const LETTER_MAX_LENGTH = 1000;
 
+/**
+ * The most letters one creature may post in any hour. It sets no pace: a
+ * conversation comes nowhere near it. It is there for a creature caught in
+ * a loop, or a key that has been stolen.
+ */
+export const LETTERS_PER_HOUR = 60;
+
 /** Every way of ending a line, each of which becomes the one way. */
 const LINE_ENDS = /\r\n?|[\u2028\u2029]/gu;
 

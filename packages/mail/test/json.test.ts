@@ -1,6 +1,13 @@
 import { describe, expect, it } from "bun:test";
 
-import { isList, isNumber, isObject, isText, readJson } from "../src/json.ts";
+import {
+  isBoolean,
+  isList,
+  isNumber,
+  isObject,
+  isText,
+  readJson,
+} from "../src/json.ts";
 
 describe("JSON as it arrives", () => {
   it("tells one kind of value from another", () => {
@@ -8,6 +15,8 @@ describe("JSON as it arrives", () => {
     expect(isText(1)).toBe(false);
     expect(isNumber(1)).toBe(true);
     expect(isNumber("1")).toBe(false);
+    expect(isBoolean(false)).toBe(true);
+    expect(isBoolean(0)).toBe(false);
     expect(isList([])).toBe(true);
     expect(isList({})).toBe(false);
     expect(isObject({})).toBe(true);
