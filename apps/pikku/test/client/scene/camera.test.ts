@@ -52,6 +52,15 @@ describe("which side the camera stands on", () => {
 
     expect(Math.cos(side)).toBeGreaterThan(0);
   });
+
+  it("stands on the track's side of Pikku at the Post Office, to look in under the porch", () => {
+    const facingEast = sideAt(PLACES.office, 0, false);
+    const facingWest = sideAt(PLACES.office, 180 * DEGREES, false);
+
+    // South of Pikku whichever way along the porch Pikku faces.
+    expect(Math.sin(facingEast)).toBeGreaterThan(0.9);
+    expect(Math.sin(facingWest)).toBeGreaterThan(0.9);
+  });
 });
 
 describe("which side the camera stands on as Pikku turns", () => {

@@ -21,6 +21,7 @@ const SIDE: Readonly<Record<PlaceId, number>> = {
   jetty: 222 * DEGREES,
   lookout: -125 * DEGREES,
   cafe: 80 * DEGREES,
+  office: 100 * DEGREES,
   patch: 116 * DEGREES,
   shed: 140 * DEGREES,
   soak: 180 * DEGREES,

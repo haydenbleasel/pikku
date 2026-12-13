@@ -454,7 +454,7 @@ export const IslandScene = ({
       tuner.frame(took, time / MS_PER_SECOND);
       followScreen(time / MS_PER_SECOND);
       const now = getNow();
-      const { creature, gifts, seed } = latest.current;
+      const { creature, gifts, letters, seed } = latest.current;
       const current = advanceCreature(creature, now, seed).creature;
       const hour = hourOfDay(now);
       const seaSky = seaSkyAt(now, seed, holding.current);
@@ -473,6 +473,7 @@ export const IslandScene = ({
           calm: stillness.matches,
           ferry: ferryAt(current.activity, now),
           gifts: gifts ?? [],
+          letters: letters ?? 0,
           ...seaSky,
           hour,
           pikku,
@@ -553,7 +554,7 @@ export const IslandScene = ({
     };
   }, [asked, getNow, isHeld, month, shot, tier, whole]);
 
-  const gifts = describeGifts(state.gifts ?? []);
+  const gifts = describeGifts(state.gifts ?? [], state.letters ?? 0);
 
   if (!able) {
     return (
@@ -601,7 +602,7 @@ export const IslandScene = ({
         </div>
       )}
       {gifts.length > 0 ? (
-        <ul aria-label="Gifts on the island" className="sr-only">
+        <ul aria-label="Gifts and letters on the island" className="sr-only">
           {gifts.map((line) => (
             <li key={line}>{line}</li>
           ))}

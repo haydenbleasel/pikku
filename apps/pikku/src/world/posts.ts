@@ -70,6 +70,9 @@ const CALLING = /[@＠](?=[\p{L}\p{N}_])/gu;
  */
 const ADDRESS = /(?:https?:\/\/|www\.)\S|[\p{L}\p{N}]\.\p{L}{2,}/iu;
 
+/** Whether some words carry a web address, or anything drawn as one. */
+export const hasAddress = (text: string): boolean => ADDRESS.test(text);
+
 /**
  * A tag: a word with a hash or a dollar sign in front of it. X draws one as
  * a link too, to everything anyone has written under the same tag, and
@@ -124,7 +127,7 @@ export const tidyPost = (raw: string): Written => {
     return { ok: false, why: "empty" };
   }
 
-  if (ADDRESS.test(text)) {
+  if (hasAddress(text)) {
     return { ok: false, why: "address" };
   }
 

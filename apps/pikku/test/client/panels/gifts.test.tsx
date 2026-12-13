@@ -84,7 +84,7 @@ const WAITING: OwnGift = ownView({
   id: "own-note",
   kind: "note",
   outcome: null,
-  place: "hollow",
+  place: "office",
   real_at: 2,
   told_at: null,
 });
@@ -94,7 +94,7 @@ const TOLD: OwnGift = ownView({
   id: "own-picture",
   kind: "picture",
   outcome: "kept",
-  place: "hollow",
+  place: "office",
   real_at: 1,
   told_at: 3,
 });
@@ -238,6 +238,15 @@ describe("the gifts' page", () => {
     expect(within.querySelectorAll("hr")).toHaveLength(1);
   });
 
+  it("says the letterbox is at the Post Office, and that a gift waits there for Pikku", async () => {
+    const within = await open(OPEN);
+
+    expect(within.textContent).toContain(
+      "It goes into the letterbox at the Post Office and waits there until Pikku is next there and awake."
+    );
+    expect(within.textContent).not.toContain("the Hollow");
+  });
+
   it("asks for both again every half a minute", async () => {
     await open(OPEN);
     const every = rounds();
@@ -338,7 +347,7 @@ describe("a visitor's own gifts", () => {
     const within = await open(OPEN, { gifts: [WAITING, TOLD], left: 0 });
 
     expect(said(part(within, "Your gifts"), "li")).toStrictEqual([
-      "A note. It went into the letterbox at the Hollow. Pikku has not looked at it yet.",
+      "A note. It went into the letterbox at the Post Office. Pikku has not looked at it yet.",
       "A picture. Pikku kept it.",
     ]);
     expect(part(within, "Your gifts").textContent).toContain("No more today");
@@ -429,7 +438,7 @@ describe("leaving a note for Pikku", () => {
 
     expect(hasForm(within)).toBeFalsy();
     expect(said(part(within, "Leave something"), "output")).toStrictEqual([
-      "Your note is in the letterbox at the Hollow. Pikku looks in when Pikku is next home and awake.",
+      "Your note is in the letterbox at the Post Office. Pikku looks in when Pikku is next there and awake.",
     ]);
     expect(door(within)).toStrictEqual([REFUSALS.limit]);
   });
@@ -464,7 +473,7 @@ describe("leaving a note for Pikku", () => {
       "/api/gifts?left=1",
     ]);
     expect(said(within, "form output")).toStrictEqual([
-      "Your note is in the letterbox at the Hollow. Pikku looks in when Pikku is next home and awake.",
+      "Your note is in the letterbox at the Post Office. Pikku looks in when Pikku is next there and awake.",
     ]);
     expect(said(part(within, "What Pikku has kept"), "p")[0]).toBe(
       "The letterbox is empty just now."
@@ -475,7 +484,7 @@ describe("leaving a note for Pikku", () => {
     const within = await leaveNote();
 
     expect(said(part(within, "Your gifts"), "li")).toStrictEqual([
-      "A note. It went into the letterbox at the Hollow. Pikku has not looked at it yet.",
+      "A note. It went into the letterbox at the Post Office. Pikku has not looked at it yet.",
     ]);
     expect(part(within, "Your gifts").textContent).toContain("No more today");
     expect(said(part(within, "What Pikku has kept"), "p")[0]).toBe(

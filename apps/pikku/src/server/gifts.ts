@@ -177,7 +177,7 @@ const whatOf = ({ kind, outcome }: Earlier): string => {
 };
 
 /** How long ago something was, in days as Pikku counts them. */
-const whenOf = (then: number, at: number): string => {
+export const whenOf = (then: number, at: number): string => {
   const days = dayIndex(at) - dayIndex(then);
 
   if (days <= 0) {

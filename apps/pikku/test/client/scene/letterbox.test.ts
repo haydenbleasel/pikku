@@ -1,9 +1,20 @@
 import { describe, expect, it } from "bun:test";
 
+import {
+  TRACK_HALF_WIDTH,
+  nearestOnTracks,
+} from "../../../src/client/scene/ground.ts";
 import { BED, METRES_PER_UNIT } from "../../../src/client/scene/island.ts";
 import {
+  COUNTER_AT,
+  DESK_AT,
   GIFTS_AT,
   LETTERBOX_AT,
+  OFFICE,
+  OFFICE_FLOOR,
+  PORCH_DEPTH,
+  clearOf,
+  fromBuilding,
   offStands,
 } from "../../../src/client/scene/layout.ts";
 import {
@@ -77,30 +88,62 @@ describe("the letterbox", () => {
 });
 
 describe("where the letterbox stands", () => {
-  it("is at the Hollow, a few steps from where Pikku stands there", () => {
-    const steps =
-      apart(LETTERBOX_AT.at, PLACES[LETTERBOX_PLACE]) * METRES_PER_UNIT;
+  it("is at the Post Office, a few steps from where Pikku stands there", () => {
+    const steps = apart(LETTERBOX_AT.at, PLACES.office) * METRES_PER_UNIT;
 
+    expect(LETTERBOX_PLACE).toBe("office");
     expect(steps).toBeGreaterThan(2);
     expect(steps).toBeLessThan(5);
   });
 
-  it("is clear of the bed, of what Pikku kept and of where Pikku steps", () => {
+  it("is out the front of the Post Office, off the end of its porch", () => {
+    const off = clearOf(OFFICE_FLOOR, LETTERBOX_AT.at) * METRES_PER_UNIT;
+
+    // Out past the porch's front edge, and along past its end.
+    const pastTheEdge = fromBuilding(
+      OFFICE,
+      OFFICE.depth / 2 + PORCH_DEPTH,
+      -OFFICE.width / 2
+    );
+
+    expect(off).toBeGreaterThan(0.6);
+    expect(off).toBeLessThan(1.5);
+    expect(LETTERBOX_AT.at.y).toBeGreaterThan(pastTheEdge.y);
+    expect(LETTERBOX_AT.at.x).toBeGreaterThan(pastTheEdge.x);
+  });
+
+  it("is beside the track, and not on it", () => {
+    const off = nearestOnTracks(LETTERBOX_AT.at).distance - TRACK_HALF_WIDTH;
+
+    expect(off * METRES_PER_UNIT).toBeGreaterThan(0.5);
+    expect(off * METRES_PER_UNIT).toBeLessThan(1.5);
+  });
+
+  it("is clear of the counter and the desk, of what Pikku kept and of where Pikku steps", () => {
+    const fromWork = Math.min(
+      apart(LETTERBOX_AT.at, COUNTER_AT),
+      apart(LETTERBOX_AT.at, DESK_AT)
+    );
+
+    expect(fromWork * METRES_PER_UNIT).toBeGreaterThan(2);
+    expect(
+      apart(LETTERBOX_AT.at, GIFTS_AT[LETTERBOX_PLACE]) * METRES_PER_UNIT
+    ).toBeGreaterThan(2);
+    expect(offStands(LETTERBOX_AT.at) * METRES_PER_UNIT).toBeGreaterThan(2);
+  });
+
+  it("has its mouth towards the place, where Pikku comes up to it from", () => {
+    expect(LETTERBOX_AT.facing).toStrictEqual(PLACES[LETTERBOX_PLACE]);
+    expect(apart(LETTERBOX_AT.facing, LETTERBOX_AT.at)).toBeGreaterThan(10);
+  });
+
+  it("is no longer at the Hollow, by the bed", () => {
     const fromBed = Math.hypot(
       (LETTERBOX_AT.at.x - BED.x) / BED.radiusX,
       (LETTERBOX_AT.at.y - BED.y) / BED.radiusY
     );
 
-    expect(fromBed).toBeGreaterThan(1.2);
-    expect(
-      apart(LETTERBOX_AT.at, GIFTS_AT[LETTERBOX_PLACE]) * METRES_PER_UNIT
-    ).toBeGreaterThan(0.8);
-    expect(offStands(LETTERBOX_AT.at) * METRES_PER_UNIT).toBeGreaterThan(0.8);
-  });
-
-  it("has its mouth towards the camp", () => {
-    expect(apart(LETTERBOX_AT.facing, PLACES[LETTERBOX_PLACE])).toBeLessThan(
-      apart(LETTERBOX_AT.at, PLACES[LETTERBOX_PLACE])
-    );
+    expect(fromBed).toBeGreaterThan(10);
+    expect(apart(LETTERBOX_AT.at, PLACES.hollow)).toBeGreaterThan(300);
   });
 });

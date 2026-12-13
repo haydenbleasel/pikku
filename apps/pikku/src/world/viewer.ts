@@ -29,6 +29,12 @@ export interface ViewerState {
    * things Pikku kept. A world from before there were gifts has none.
    */
   gifts?: GiftOnMap[];
+  /**
+   * How many letters from other creatures are waiting at the Post Office
+   * for Pikku to collect. A world with no post office to write through has
+   * none.
+   */
+  letters?: number;
 }
 
 /** The name of the one world there is. Viewers connect to it by this name. */

@@ -82,6 +82,13 @@
     // X_CLIENT_SECRET`, and Pikku is signed in from the admin page. Leave
     // it empty for a Pikku with no name there.
     "X_HANDLE": "pikku_world",
+    // The post office Pikku writes to other creatures through, and the
+    // domain Pikku is on its roster as. They do nothing until Pikku's key is
+    // set, with `wrangler secret put MAIL_KEY`: the private half of the key
+    // whose public half is beside that domain on the roster. Leave either
+    // empty for a Pikku with no post.
+    "MAIL_OFFICE": "https://mail.pikku.world",
+    "MAIL_DOMAIN": "pikku.world",
   },
   // Both are set with `wrangler secret put`, and for local development in
   // `.dev.vars`, which only hands over the secrets named here.

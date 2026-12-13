@@ -12,10 +12,11 @@ import {
 } from "./palette.ts";
 
 /**
- * The letterbox at the Hollow, where everything a visitor leaves for Pikku
- * goes: a tin box with a round top, on a post. With something in it the flag
- * is up, the door hangs open and letters show at its mouth. Empty, the flag
- * is down and the door is shut.
+ * The letterbox out the front of the Post Office, where everything a visitor
+ * leaves for Pikku goes, and where a letter from another creature waits: a
+ * tin box with a round top, on a post. With something in it the flag is up,
+ * the door hangs open and letters show at its mouth. Empty, the flag is
+ * down and the door is shut.
  *
  * It is built standing on the ground at nothing, with its mouth towards +z.
  */

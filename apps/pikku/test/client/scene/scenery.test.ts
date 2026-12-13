@@ -5,9 +5,11 @@ import {
   inlandOf,
   nearestOnTracks,
 } from "../../../src/client/scene/ground.ts";
-import { ORCHARD, reachIn } from "../../../src/client/scene/island.ts";
+import { ORCHARD, reachIn, toMap } from "../../../src/client/scene/island.ts";
 import {
   LANDMARK_STANDS,
+  OFFICE_FLOOR,
+  OFFICE_LAMP_AT,
   SHED,
   CAFE,
 } from "../../../src/client/scene/layout.ts";
@@ -141,15 +143,15 @@ describe("where the camera looks", () => {
 
 describe("what is built on the island", () => {
   it("leaves the camera outside, wherever Pikku stops", () => {
-    const indoors = STOPS.map((stop) => cameraFor(stop)).filter(
-      (camera) => isInside(SHED, camera) || isInside(CAFE, camera)
+    const indoors = STOPS.map((stop) => cameraFor(stop)).filter((camera) =>
+      [SHED, CAFE, OFFICE_FLOOR].some((building) => isInside(building, camera))
     );
 
     expect(indoors).toStrictEqual([]);
   });
 
   it("keeps the tracks out of the buildings", () => {
-    const inside = [SHED, CAFE].flatMap((building) =>
+    const inside = [SHED, CAFE, OFFICE_FLOOR].flatMap((building) =>
       TRACK_LINES.flatMap((track) =>
         track.points.filter((point) => {
           const dx = point.x - building.at.x;
@@ -177,10 +179,18 @@ describe("what is built on the island", () => {
       const scenery = buildScenery(createGround(), yearOf(0));
       const corners = scenery.solid.getAttribute("position").count;
 
+      // The sixth is on the post beside the track at the Post Office.
+      const atTheOffice = scenery.lamps.filter(([x, , z]) => {
+        const at = toMap(x, z);
+
+        return Math.hypot(at.x - OFFICE_LAMP_AT.x, at.y - OFFICE_LAMP_AT.y) < 4;
+      });
+
       expect(corners % 3).toBe(0);
       expect(corners).toBeGreaterThan(20_000);
       expect(scenery.glass.getAttribute("position").count).toBeGreaterThan(0);
-      expect(scenery.lamps).toHaveLength(5);
+      expect(scenery.lamps).toHaveLength(6);
+      expect(atTheOffice).toHaveLength(1);
     }
   );
 

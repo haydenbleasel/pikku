@@ -168,6 +168,70 @@ describe("how Pikku is doing, as the admin commands say it", () => {
     ]);
   });
 
+  it("says how Pikku's post is getting on, where Pikku has any", () => {
+    const mail = {
+      creatures: ["Moss"],
+      domain: "pikku.example",
+      listed: true,
+      office: "https://mail.example",
+      read: 4,
+      trouble: null,
+      unanswered: 1,
+      waiting: 2,
+      written: 1,
+    };
+
+    const well = reportStatus({ ...A_PAGE, mail }, LAYOUT).split("\n");
+
+    const badly = reportStatus(
+      {
+        ...A_PAGE,
+        mail: {
+          ...mail,
+          trouble: { at: NOW - 300_000, why: "The post office is out." },
+        },
+      },
+      LAYOUT
+    ).split("\n");
+
+    expect(well[9]).toBe(
+      "Post: On the roster of https://mail.example as pikku.example, and can write to Moss. 1 of 10 letters written. 2 in the letterbox, and 1 read and not answered. 4 handed over by the post office."
+    );
+    expect(well).toHaveLength(12);
+    expect(badly[10]).toBe(
+      "Trouble with the post: The post office is out. (5 min ago)"
+    );
+  });
+
+  it("says nothing of the post for a Pikku that has none", () => {
+    const off = {
+      creatures: [],
+      domain: null,
+      listed: false,
+      office: null,
+      read: 0,
+      trouble: null,
+      unanswered: 0,
+      waiting: 0,
+      written: 0,
+    };
+
+    const lines = [
+      reportStatus(A_PAGE, LAYOUT),
+      reportStatus({ ...A_PAGE, mail: off }, LAYOUT),
+      reportStatus(
+        { ...A_PAGE, mail: { ...off, office: "https://mail.example" } },
+        LAYOUT
+      ),
+    ];
+
+    expect(lines.map((line) => line.includes("Post:"))).toStrictEqual([
+      false,
+      false,
+      false,
+    ]);
+  });
+
   it("says nothing of X for a Pikku that has no name there", () => {
     const off = {
       account: null,

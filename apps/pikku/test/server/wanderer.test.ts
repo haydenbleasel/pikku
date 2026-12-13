@@ -284,7 +284,7 @@ describe.each([1, 2, 3])("the wanderer, seed %i", (seed) => {
 
   it("makes use of every place on the island", async () => {
     const { uses } = await lived;
-    expect(uses.size).toBe(8);
+    expect(uses.size).toBe(9);
   });
 
   it("drops in on every kind of animal", async () => {

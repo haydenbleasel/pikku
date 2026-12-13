@@ -20,6 +20,7 @@ export const USE_KINDS = [
   "gaze",
   "greet",
   "paddle",
+  "sort",
 ] as const;
 
 export type UseKind = (typeof USE_KINDS)[number];
@@ -34,6 +35,7 @@ export type ActivityKind =
   | "watching"
   | "browsing"
   | "posting"
+  | "writing"
   | "making"
   | "sleeping"
   | UseKind;
@@ -137,6 +139,13 @@ export const USES: Readonly<Record<UseKind, Use>> = {
     seconds: 10 * MINUTES,
     serves: "comfort",
   },
+  sort: {
+    cooldownSeconds: 45 * MINUTES,
+    gains: { curiosity: 0.1, social: 0.35 },
+    place: "office",
+    seconds: 8 * MINUTES,
+    serves: "social",
+  },
   tinker: {
     cooldownSeconds: 60 * MINUTES,
     gains: { curiosity: 0.45 },
@@ -165,6 +174,15 @@ const BROWSE_GAIN = 0.4;
  */
 export const POST_SECONDS = 2 * MINUTES;
 const POST_GAIN = 0.15;
+
+/**
+ * The Post Office has a second thing to do, where there is post going out:
+ * writing a letter to another creature, at the desk under the porch. A
+ * letter is longer in the writing than a post, and it is company of a kind.
+ */
+export const WRITE_PLACE: PlaceId = "office";
+export const WRITE_SECONDS = 10 * MINUTES;
+const WRITE_GAIN = 0.3;
 
 /**
  * The Shed has a second thing to do as well: making one thing, start to
@@ -312,6 +330,10 @@ const activityRates = (activity: Activity): Needs => {
 
   if (activity.kind === "posting") {
     rates.social = POST_GAIN / POST_SECONDS;
+  }
+
+  if (activity.kind === "writing") {
+    rates.social = WRITE_GAIN / WRITE_SECONDS;
   }
 
   if (activity.kind === "making") {

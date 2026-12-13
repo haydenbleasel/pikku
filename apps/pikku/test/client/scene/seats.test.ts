@@ -110,7 +110,7 @@ describe("where Pikku sits down at each place", () => {
     expect(SEATS.patch.facing).toStrictEqual(HEARTH_AT);
   });
 
-  it("has something overhead at five places, and the open sky at three", () => {
+  it("has something overhead at six places, and the open sky at three", () => {
     const covered = PLACE_IDS.filter((id) => SEATS[id].covered).toSorted();
     const dry = PLACE_IDS.filter((id) => isUnderRoof(SEATS[id].at)).toSorted();
 
@@ -119,6 +119,7 @@ describe("where Pikku sits down at each place", () => {
       "cove",
       "hollow",
       "lookout",
+      "office",
       "shed",
     ]);
     expect(dry).toStrictEqual(covered);

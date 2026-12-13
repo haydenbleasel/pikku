@@ -11,6 +11,7 @@ import type { Oval } from "./island.ts";
 import {
   COVERS,
   HEARTH_AT,
+  OFFICE_FLOOR,
   SHED,
   CAFE,
   STANDS,
@@ -144,7 +145,13 @@ const grownAt = (point: Point): number => {
   }
 
   const track = nearestOnTracks(point).distance;
-  const built = Math.min(clearOf(SHED, point), clearOf(CAFE, point));
+
+  const built = Math.min(
+    clearOf(SHED, point),
+    clearOf(CAFE, point),
+    clearOf(OFFICE_FLOOR, point)
+  );
+
   const rocky = mix(0.4, 1, clamp(reachIn(HILL, point), 0, 1));
 
   return (

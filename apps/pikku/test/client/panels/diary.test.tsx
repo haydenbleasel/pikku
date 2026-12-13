@@ -384,6 +384,105 @@ describe("what is written on X, in the diary", () => {
   });
 });
 
+describe("the post, in the diary", () => {
+  const THREAD = "https://mail.example.com/threads/test-thread";
+
+  const BY_POST: ReadonlyMap<string, DiaryPage> = new Map([
+    [
+      "/api/diary",
+      dayOf(
+        3,
+        diaryOf(
+          [],
+          [
+            {
+              at: past(1),
+              kind: "letter",
+              link: THREAD,
+              text: "A test of a letter coming for Pikku.",
+            },
+            {
+              at: past(2),
+              kind: "mailed",
+              link: THREAD,
+              text: "A test of Pikku posting a letter.",
+            },
+            { at: past(3), kind: "gift", text: "A test of a gift." },
+          ]
+        )
+      ),
+    ],
+  ]);
+
+  it("is among the events, a letter that came and a letter posted, each with a mark of its own", async () => {
+    const within = await open(BY_POST);
+    await choose(within, "Events");
+    const came = markOn(within, "coming for Pikku");
+    const went = markOn(within, "posting a letter");
+
+    expect(lines(within)).toStrictEqual([
+      ["A test of a gift."],
+      ["A test of Pikku posting a letter. Read it on mail.example.com"],
+      ["A test of a letter coming for Pikku. Read it on mail.example.com"],
+    ]);
+    expect(came).not.toBeNull();
+    expect(went).not.toBeNull();
+    expect(came).not.toBe(went);
+  });
+
+  it("is marked apart from what is written on X, and a gift has no mark", async () => {
+    const within = await open(
+      new Map([
+        [
+          "/api/diary",
+          dayOf(
+            3,
+            diaryOf(
+              [],
+              [
+                {
+                  at: past(1),
+                  kind: "mailed",
+                  text: "A test of Pikku posting a letter.",
+                },
+                newsOfPost(
+                  { handle: "sam", post: "9001", text: "A test of answering." },
+                  past(2)
+                ),
+                { at: past(3), kind: "gift", text: "A test of a gift." },
+              ]
+            )
+          ),
+        ],
+      ])
+    );
+
+    await choose(within, "Events");
+    const went = markOn(within, "posting a letter");
+
+    expect(went).not.toBeNull();
+    expect(went).not.toBe(markOn(within, "answered @sam"));
+    expect(markOn(within, "A test of a gift.")).toBeNull();
+  });
+
+  it("has the letter Pikku posted among the thoughts, and not the one that came", async () => {
+    const within = await open(BY_POST);
+
+    expect(lines(within)).toStrictEqual([
+      ["A test of Pikku posting a letter. Read it on mail.example.com"],
+    ]);
+  });
+
+  it("links a letter to its thread at the post office, apart from this site", async () => {
+    const within = await open(BY_POST);
+    const link = lineSaying(within, "posting a letter").querySelector("a");
+
+    expect(link?.getAttribute("href")).toBe(THREAD);
+    expect(link?.target).toBe("_blank");
+    expect(link?.rel).toBe("noopener noreferrer nofollow");
+  });
+});
+
 describe("a day of the diary with nothing in it", () => {
   it("says no thoughts were written down", async () => {
     const within = await open(new Map([["/api/diary", dayOf(3)]]));

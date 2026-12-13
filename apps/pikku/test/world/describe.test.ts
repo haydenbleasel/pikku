@@ -51,6 +51,20 @@ describe("describing what Pikku is doing", () => {
     expect(describeDone(posting)).toBe("Pikku put the phone away at the Cove.");
   });
 
+  it("says what Pikku is at in the Post Office, and when it is done", () => {
+    const sorting: Activity = { ...nap, kind: "sort", placeId: "office" };
+    const writing: Activity = { ...nap, kind: "writing", placeId: "office" };
+
+    expect(describeDoing(sorting)).toBe("Sorting the post at the Post Office");
+    expect(describeDone(sorting)).toBe(
+      "Pikku sorted the post at the Post Office."
+    );
+    expect(describeDoing(writing)).toBe("Writing a letter at the Post Office");
+    expect(describeDone(writing)).toBe(
+      "Pikku finished a letter at the Post Office."
+    );
+  });
+
   it("names the animals Pikku is sitting with", () => {
     const watching: Activity = { ...nap, kind: "watching", placeId: "cove" };
 

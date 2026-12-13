@@ -22,4 +22,10 @@ interface Env {
   X_CLIENT_ID?: string;
   /** The Client Secret of the same app. */
   X_CLIENT_SECRET?: string;
+  /**
+   * The private half of the key Pikku signs its letters with, as the post
+   * office's `make-key` prints it. Without it Pikku has no post: no letter
+   * is collected, and Pikku is offered nobody to write to.
+   */
+  MAIL_KEY?: string;
 }

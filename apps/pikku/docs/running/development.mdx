@@ -127,8 +127,8 @@ https://pikku.localhost/studio?doing=sleeping&place=hollow&hour=22
 
 | Option | What it sets | Default |
 | --- | --- | --- |
-| `doing` | What Pikku is doing: `idle`, `walking`, `waiting`, `thinking`, `inspecting`, `wandering`, `watching`, `browsing`, `making`, `posting`, `sleeping`, or what a place is for, such as `eat` or `paddle` | `idle` |
-| `place` | Where, by a place's ID: `hollow`, `patch`, `lookout`, `soak`, `shed`, `cafe`, `jetty` or `cove` | `jetty` |
+| `doing` | What Pikku is doing: `idle`, `walking`, `waiting`, `thinking`, `inspecting`, `wandering`, `watching`, `browsing`, `making`, `posting`, `writing`, `sleeping`, or what a place is for, such as `eat`, `paddle` or `sort` | `idle` |
+| `place` | Where, by a place's ID: `hollow`, `patch`, `lookout`, `soak`, `shed`, `cafe`, `jetty`, `cove` or `office` | `jetty` |
 | `to` | Where a walk is headed | `cafe` |
 | `landmark` | A landmark to be out at, or with `doing=walking` to walk out to, by its ID: `orchard`, `hives`, `cairn`, `boat`, `wall`, `bench` or `pools`. It takes the place of `place`. The rock pools are under the sea unless `tide` is `low` or `lowest` | none |
 | `thought` | Something for Pikku to be thinking, to see the bubble with | none |
@@ -144,6 +144,7 @@ https://pikku.localhost/studio?doing=sleeping&place=hollow&hour=22
 | `zoom` | How many times further away the camera is than usual | `1` |
 | `tier` | How much work goes into the picture: `full`, `lean` or `plain` | `full` |
 | `gifts` | `on` leaves a few things at the place | off |
+| `letters` | How many letters from other creatures are waiting in the letterbox, to see its flag and its tag with | `0` |
 
 Look at a change by day and by night. Much of the island is different after dark.
 
@@ -162,11 +163,11 @@ From `apps/pikku`, `bun test` runs the first lot alone, and `bunx vitest run` th
 
 `bun run test` also measures how much of the code each lot ran, and fails unless that is all of it: every line and every function of each file. The tables it prints name any line that was missed.
 
-Bun counts only the files its tests load, so one test, `test/measure/measured.test.ts`, loads every file of the code: a new file with no test of its own fails the run. That test also names the files left out, and why. They are the Durable Object, its storage and its Worker, which are tested inside workerd, where Bun cannot measure them and Vitest does (`vitest.config.ts` names them); what draws the island with the graphics card and what plays its sound, which need a real browser; the Workers that only the Workers runtime can load; and the scripts that begin work as soon as they are loaded.
+Bun counts only the files its tests load, so one test, `test/measure/measured.test.ts`, loads every file of the code: a new file with no test of its own fails the run. That test also names the files left out, and why. They are the Durable Object, its storage and its Worker, which are tested inside workerd, where Bun cannot measure them and Vitest does (`vitest.config.ts` names them); what draws the island with the graphics card and what plays its sound, which need a real browser; the Workers that only the Workers runtime can load; and the scripts that begin work as soon as they are loaded. What Pikku and a post office agree on, in `packages/mail`, is not measured here either: it has tests of its own, which hold it to the same.
 
 Run by themselves, `bun test` and `bunx vitest run` measure nothing, so the tests in one file can be run alone: `bun test test/world/map.test.ts`.
 
-Tests cost nothing. Anything that talks to OpenAI's Agents API is tested against a pretend one, in `test/fake-agents-api.ts`, and anything that talks to X against a pretend X, in `test/fake-x-api.ts`. No test posts anything anywhere. What a page under test asks of the server is answered by the test, and fails if the test has no answer for it. The tests of the Durable Object pin the mind to the stand-in and the clock to real time, whatever your `.dev.vars` says. A few of them, in `test/agent/keyed/`, test what the Durable Object builds to talk to OpenAI with: they give it a key that is not one, models it knows a price for, and a pretend API in place of the real one. Whatever a Worker under test asks of the network is refused, so that no test can spend money.
+Tests cost nothing. Anything that talks to OpenAI's Agents API is tested against a pretend one, in `test/fake-agents-api.ts`, anything that talks to X against a pretend X, in `test/fake-x-api.ts`, and anything that talks to a post office against a pretend one, in `test/fake-post-office.ts`. No test posts anything anywhere. What a page under test asks of the server is answered by the test, and fails if the test has no answer for it. The tests of the Durable Object pin the mind to the stand-in and the clock to real time, whatever your `.dev.vars` says. A few of them, in `test/agent/keyed/`, test what the Durable Object builds to talk to OpenAI with: they give it a key that is not one, models it knows a price for, and a pretend API in place of the real one. Whatever a Worker under test asks of the network is refused, so that no test can spend money.
 
 ## Trying a build
 

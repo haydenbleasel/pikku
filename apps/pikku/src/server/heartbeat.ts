@@ -254,7 +254,8 @@ const wordsOf = (action: Action): string | null => {
   if (
     action.type === "say" ||
     action.type === "post" ||
-    action.type === "reply"
+    action.type === "reply" ||
+    action.type === "write"
   ) {
     return action.text;
   }
@@ -323,9 +324,11 @@ const MAX_ATTEMPTS = 3;
 
 /**
  * News that will not wait for a sit to end: something a visitor left, which
- * Pikku has just looked at.
+ * Pikku has just looked at, or a letter Pikku has just taken out of the
+ * letterbox.
  */
-export const isGiftNews = (event: WorldEvent): boolean => event.kind === "gift";
+export const isGiftNews = (event: WorldEvent): boolean =>
+  event.kind === "gift" || event.kind === "letter";
 
 /**
  * The world with what Pikku last said taken down. What Pikku says is up for

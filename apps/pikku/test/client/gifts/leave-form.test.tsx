@@ -147,7 +147,7 @@ const STATUS: ReadonlyMap<GiftRefusal, number> = new Map(REASONS);
 /** The island's answer to something it took. */
 const taken = (kind: GiftKind): Response =>
   Response.json({
-    gift: { fate: null, id: "gift-1", kind, leftAt: 1, place: "hollow" },
+    gift: { fate: null, id: "gift-1", kind, leftAt: 1, place: "office" },
     ok: true,
   } satisfies GiftAnswer);
 
@@ -453,7 +453,7 @@ describe("the form a visitor leaves a note with", () => {
     await leaveIt(within);
 
     expect(told(within)).toBe(
-      "Your note is in the letterbox at the Hollow. Pikku looks in when Pikku is next home and awake."
+      "Your note is in the letterbox at the Post Office. Pikku looks in when Pikku is next there and awake."
     );
     expect(wordsField(within, "Your note").value).toBe("");
     expect(left).toBe(1);
@@ -466,7 +466,7 @@ describe("the form a visitor leaves a note with", () => {
     await leaveIt(within);
 
     expect(handed.map(({ kind, place }) => [kind, place])).toStrictEqual([
-      ["note", "hollow"],
+      ["note", "office"],
     ]);
   });
 
@@ -623,7 +623,7 @@ describe("the form a visitor leaves a picture with", () => {
     await leaveIt(within);
 
     expect(told(within)).toBe(
-      "Your picture is in the letterbox at the Hollow. Pikku looks in when Pikku is next home and awake."
+      "Your picture is in the letterbox at the Post Office. Pikku looks in when Pikku is next there and awake."
     );
     expect(preview(within)).toBeNull();
     expect(letGo.mock.calls).toStrictEqual([[shown ?? ""]]);

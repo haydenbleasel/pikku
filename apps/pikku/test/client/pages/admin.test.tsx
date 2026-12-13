@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, spyOn } from "bun:test";
 import { act } from "react";
 
 import { Admin } from "../../../src/client/pages/admin.tsx";
-import type { AdminPage, XSeen } from "../../../src/world/admin.ts";
+import type { AdminPage, MailSeen, XSeen } from "../../../src/world/admin.ts";
 import { HOUR, MINUTE } from "../../../src/world/clock.ts";
 import type { Island } from "../admin/island.ts";
 import {
@@ -582,6 +582,58 @@ const leaving = () =>
   spyOn(location, "assign").mockImplementation(() => {
     // The page stays where it is.
   });
+
+describe("Pikku's post, on the admin page", () => {
+  const POST: MailSeen = {
+    creatures: ["Moss"],
+    domain: "pikku.example",
+    listed: true,
+    office: "https://mail.example",
+    read: 4,
+    trouble: null,
+    unanswered: 1,
+    waiting: 2,
+    written: 1,
+  };
+
+  it("is not there for a Pikku that says nothing of it", async () => {
+    const within = await openOn(islandWith());
+
+    expect(() => part(within, "Post")).toThrow(
+      "The page has no part headed “Post”."
+    );
+  });
+
+  it("says which post office Pikku writes through, and what has come and gone today", async () => {
+    const post = part(
+      await openOn(islandWith({ ...QUIET, mail: POST })),
+      "Post"
+    );
+
+    expect(against(post, "Post office")).toBe(
+      "On the roster of https://mail.example as pikku.example, and can write to Moss."
+    );
+    expect(against(post, "Today")).toBe(
+      "1 of 10 letters written. 2 in the letterbox, and 1 read and not answered. 4 handed over by the post office."
+    );
+    expect(against(post, "Last trouble")).toBeNull();
+    // A roster and a key are changed elsewhere, so there is nothing to press.
+    expect(post.querySelectorAll("button")).toHaveLength(0);
+  });
+
+  it("says what last went wrong with it", async () => {
+    const mail = {
+      ...POST,
+      trouble: { at: NOW - 5 * MINUTE, why: "The post office is out." },
+    };
+
+    const post = part(await openOn(islandWith({ ...QUIET, mail })), "Post");
+
+    expect(against(post, "Last trouble")).toBe(
+      "The post office is out. (5 min ago)"
+    );
+  });
+});
 
 describe("Pikku's name on X, on the admin page", () => {
   /** Pikku with a name on X and nobody signed in under it. */

@@ -414,6 +414,26 @@ const standingFor = (kind: ActivityKind, seconds: number): Partial<Pose> => {
       };
     }
 
+    case "sort": {
+      // Stood at the counter with the head a little down, going from one
+      // pile of post to the next and nosing a letter across now and then.
+      return {
+        headPitch: -0.2 - 0.08 * nowAndThen(seconds, 1.6, 0.3),
+        headYaw: 0.34 * lookAbout(seconds, 0.12),
+      };
+    }
+
+    case "writing": {
+      // Sat on the stool with the head down to the page, the nose going
+      // along a line and back, and a stop to think of the next one.
+      return {
+        ...SAT,
+        headPitch: SAT_HEAD - 0.22 + 0.03 * wave(seconds, 0.6),
+        headTilt: 0.14 * smoothstep(wave(seconds, 0.04, 0.3) * 3 - 1.8),
+        headYaw: 0.12 * wave(seconds, 0.15),
+      };
+    }
+
     default: {
       return {
         headTilt: 0.16 * smoothstep(wave(seconds, 0.045, 0.3) * 4 - 2.6),
@@ -428,6 +448,7 @@ const SITS: ReadonlySet<ActivityKind> = new Set([
   "thinking",
   "waiting",
   "watching",
+  "writing",
 ]);
 
 const BLINK_EVERY = 4.3;

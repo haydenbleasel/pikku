@@ -4,6 +4,9 @@ import {
   ago,
   dayLabel,
   describeBusy,
+  describeMail,
+  describeMailDay,
+  describeMailTrouble,
   describeSpent,
   describeState,
   describeTick,
@@ -17,7 +20,7 @@ import {
   span,
   until,
 } from "../../src/client/admin/words.ts";
-import type { AdminPage, XSeen } from "../../src/world/admin.ts";
+import type { AdminPage, MailSeen, XSeen } from "../../src/world/admin.ts";
 import { X_OUTCOMES } from "../../src/world/admin.ts";
 
 const NOW = 1_800_000_000_000;
@@ -187,5 +190,77 @@ describe("X on the admin page", () => {
     expect(returnedFromX("?y=connected")).toBeNull();
     expect(returnedFromX("?x=%3Cb%3Ehello")).toBeNull();
     expect(returnedFromX("?x=toString")).toBeNull();
+  });
+});
+
+describe("the post on the admin page", () => {
+  const off: MailSeen = {
+    creatures: [],
+    domain: null,
+    listed: false,
+    office: null,
+    read: 0,
+    trouble: null,
+    unanswered: 0,
+    waiting: 0,
+    written: 0,
+  };
+
+  const unlisted: MailSeen = {
+    ...off,
+    domain: "pikku.example",
+    office: "https://mail.example",
+  };
+
+  const listed: MailSeen = {
+    ...unlisted,
+    creatures: ["Moss", "Fern"],
+    listed: true,
+    read: 5,
+    unanswered: 1,
+    waiting: 2,
+    written: 3,
+  };
+
+  it("says whether Pikku has any, and who there is to write to", () => {
+    expect(describeMail(off)).toBe(
+      "Not set up. Pikku has no post until MAIL_OFFICE, MAIL_DOMAIN and the secret MAIL_KEY are set."
+    );
+    expect(describeMail({ ...off, office: "https://mail.example" })).toContain(
+      "Not set up."
+    );
+    expect(describeMail(unlisted)).toBe(
+      "Not on the roster. https://mail.example does not list pikku.example, so Pikku has nobody to write to."
+    );
+    expect(describeMail(listed)).toBe(
+      "On the roster of https://mail.example as pikku.example, and can write to Moss and Fern."
+    );
+    expect(describeMail({ ...listed, creatures: [] })).toBe(
+      "On the roster of https://mail.example as pikku.example, with nobody else on it yet."
+    );
+  });
+
+  it("says what last went wrong with it, and how long ago", () => {
+    const failed = {
+      ...listed,
+      trouble: { at: NOW - 90_000, why: "The post office is out." },
+    };
+
+    expect(describeMailTrouble(listed, NOW)).toBeNull();
+    expect(describeMailTrouble(failed, NOW)).toBe(
+      "The post office is out. (1 min ago)"
+    );
+  });
+
+  it("says what has come and gone today, against what may", () => {
+    expect(describeMailDay(listed)).toBe(
+      "3 of 10 letters written. 2 in the letterbox, and 1 read and not answered. 5 handed over by the post office."
+    );
+  });
+
+  it("has words for the work of it that is under way", () => {
+    expect(describeBusy(["letter", "mail"])).toBe(
+      "posting a letter, collecting the post"
+    );
   });
 });

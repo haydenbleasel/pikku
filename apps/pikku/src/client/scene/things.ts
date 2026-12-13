@@ -555,8 +555,9 @@ export const WALLS: readonly (readonly [Point, Point])[] = [
     { x: 268, y: 276 },
     { x: 328, y: 246 },
   ],
+  // East of the Post Office, which stands where the rest of this run was.
   [
-    { x: 516, y: 562 },
+    { x: 576, y: 565 },
     { x: 596, y: 566 },
   ],
   [

@@ -144,6 +144,7 @@ describe("the studio, asked for nothing", () => {
     const { state } = await open();
 
     expect(state.gifts).toStrictEqual([]);
+    expect(state.letters).toBe(0);
     expect(state.thought).toBeNull();
     expect(state.said).toBeNull();
     expect(state.events).toStrictEqual([]);
@@ -412,11 +413,38 @@ describe("what the studio's address asks for", () => {
     );
   });
 
+  it("is letters from other creatures waiting in the letterbox, with no gift beside them", async () => {
+    const { state } = await open("?letters=3&place=office");
+
+    expect(state.letters).toBe(3);
+    expect(state.gifts).toStrictEqual([]);
+  });
+
+  it("is never part of a letter, nor fewer than none", async () => {
+    const part = await open("?letters=1.6");
+    const fewer = await open("?letters=-2");
+
+    expect(part.state.letters).toBe(2);
+    expect(fewer.state.letters).toBe(0);
+  });
+
+  it("is Pikku at the Post Office, sorting the post or writing a letter", async () => {
+    const sorting = await open("?doing=sort&place=office");
+    const writing = await open("?doing=writing&place=office");
+
+    expect(sorting.activePlace).toBe("office");
+    expect(sorting.state.creature.activity.kind).toBe("sort");
+    expect(writing.state.creature.activity).toMatchObject({
+      kind: "writing",
+      placeId: "office",
+    });
+  });
+
   it("is taken as not said where it makes no sense", async () => {
     const plain = await open();
 
     const odd = await open(
-      "?doing=flying&place=moon&to=mars&landmark=none&hour=late&weather=snow&tide=spring&moon=blue&month=June&tier=best&since=&speed=fast&swing=&tip=up&zoom=Infinity&gifts=yes"
+      "?doing=flying&place=moon&to=mars&landmark=none&hour=late&weather=snow&tide=spring&moon=blue&month=June&tier=best&since=&speed=fast&swing=&tip=up&zoom=Infinity&gifts=yes&letters=many"
     );
 
     expect(odd.state).toStrictEqual(plain.state);
@@ -452,9 +480,14 @@ describe("the studio's controls", () => {
       "Tier",
     ].map((label) => control(label).value);
 
-    const amounts = ["Seconds in", "Speed", "Swing", "Tip", "Zoom"].map(
-      (label) => control(label).value
-    );
+    const amounts = [
+      "Seconds in",
+      "Speed",
+      "Swing",
+      "Tip",
+      "Zoom",
+      "Letters",
+    ].map((label) => control(label).value);
 
     expect(values).toStrictEqual([
       "cafe",
@@ -465,7 +498,7 @@ describe("the studio's controls", () => {
       "own",
       "full",
     ]);
-    expect(amounts).toStrictEqual(["60", "1", "0", "0", "1"]);
+    expect(amounts).toStrictEqual(["60", "1", "0", "0", "1", "0"]);
   });
 
   it("show the month by its number, from one for January", async () => {

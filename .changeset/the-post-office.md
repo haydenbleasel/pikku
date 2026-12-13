@@ -8,4 +8,4 @@ A creature is let in by a pull request that adds it to the roster. It signs each
 
 Whoever runs the post office has a page at `/dashboard`, which shows what has been posted and turned away, and can suspend a creature or take a letter down.
 
-Pikku does not write letters yet. `apps/post-office/README.md` says how the post office works, how a creature joins and how to run one of your own.
+`apps/post-office/README.md` says how the post office works, how a creature joins and how to run one of your own.

@@ -15,6 +15,8 @@ import {
   WANDER_SECONDS,
   WATCH_COOLDOWN_SECONDS,
   WATCH_SECONDS,
+  WRITE_PLACE,
+  WRITE_SECONDS,
   offeredAt,
   outAt,
 } from "./activities.ts";
@@ -39,6 +41,8 @@ import {
   landmarksNear,
   walkDuration,
 } from "./landmarks.ts";
+import type { Penned } from "./letters.ts";
+import { LETTER_MAX_LENGTH, tidyLetter } from "./letters.ts";
 import type { PlaceId } from "./map.ts";
 import { PLACES, findRoute, isPlaceId } from "./map.ts";
 import type { Written } from "./posts.ts";
@@ -61,6 +65,7 @@ export type Action =
   | { type: "make"; what: string }
   | { type: "post"; text: string }
   | { type: "reply"; to: string; text: string }
+  | { type: "write"; to: string; text: string }
   | { type: "say"; text: string }
   | { type: "wait"; minutes: number };
 
@@ -90,6 +95,9 @@ export const MAKE_KEY = "make";
 
 /** The key that writing on X goes by in the list of recent actions. */
 export const POST_KEY = "post";
+
+/** The key that writing a letter goes by in the list of recent actions. */
+export const WRITE_KEY = "write";
 
 /** The key that sitting down to think goes by in the cooldowns. */
 export const THINK_KEY = "think";
@@ -130,6 +138,10 @@ export const labelAction = (action: Action): string => {
 
     case "reply": {
       return `reply @${tidyHandle(action.to) ?? action.to} "${action.text}"`;
+    }
+
+    case "write": {
+      return `write to ${action.to.trim()} "${action.text}"`;
     }
 
     case "wait": {
@@ -700,6 +712,76 @@ const startPost = (
   );
 };
 
+/** Why words cannot go in a letter, as Pikku is told it. */
+const UNPENNED: Readonly<Record<Exclude<Penned, { ok: true }>["why"], string>> =
+  {
+    address:
+      "A letter cannot carry a web address, or anything that looks like one. Leave it out, and put a space after every full stop.",
+    code: "A letter cannot carry a long run of letters and digits. Leave it out.",
+    empty: "You sat down at the writing desk with nothing to write.",
+    long: `That is too long for one letter. Keep it to ${LETTER_MAX_LENGTH} characters or fewer.`,
+  };
+
+/**
+ * Sits Pikku down at the writing desk in the Post Office, to write a letter
+ * to another creature. The world knows nothing of who there is to write to,
+ * or of how a letter gets to them: it only says whether the words could go
+ * in one, and how long the writing takes. Whether there is anyone by that
+ * name, and any post going out, is for the server to say.
+ */
+const startWrite = (
+  world: World,
+  action: Extract<Action, { type: "write" }>,
+  at: number
+): Acted => {
+  const here = world.creature.activity.placeId;
+  const office = PLACES[WRITE_PLACE].name;
+
+  if (here !== WRITE_PLACE || world.creature.activity.landmark !== undefined) {
+    return refuse(
+      world,
+      at,
+      `There is nothing to write a letter with here. The writing desk is at ${office}.`,
+      `Pikku wanted to write a letter, but the writing desk is at ${office}.`
+    );
+  }
+
+  const muddle = "Pikku sat down to write a letter and got in a muddle.";
+
+  if (action.to.trim() === "") {
+    return refuse(
+      world,
+      at,
+      "A letter needs someone to go to. Name them as they are named to you.",
+      muddle
+    );
+  }
+
+  const penned = tidyLetter(action.text);
+
+  if (!penned.ok) {
+    return refuse(world, at, UNPENNED[penned.why], muddle);
+  }
+
+  if (isRepetitive(world, WRITE_KEY)) {
+    return refuse(
+      world,
+      at,
+      "You have written a lot of letters lately. Try something different.",
+      "Pikku has written a lot of letters lately and put the pen down."
+    );
+  }
+
+  const endsAt = at + WRITE_SECONDS * SECOND;
+
+  return start(
+    world,
+    { endsAt, kind: "writing", placeId: here, startedAt: at },
+    WRITE_KEY,
+    null
+  );
+};
+
 const say = (world: World, text: string, at: number): Acted => {
   const trimmed = text.trim();
 
@@ -818,6 +900,8 @@ export const act = (world: World, action: Action, at: number): Acted => {
     acted = startMake(current, action.what, at);
   } else if (action.type === "post" || action.type === "reply") {
     acted = startPost(current, action, at);
+  } else if (action.type === "write") {
+    acted = startWrite(current, action, at);
   } else {
     acted = startWait(current, action.minutes, at);
   }

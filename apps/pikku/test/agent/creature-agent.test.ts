@@ -484,7 +484,7 @@ describe("a world stored before the letterbox went up", () => {
           );
         }
 
-        migrate(sql);
+        migrate(sql, LETTERBOX);
 
         return sql
           .exec("SELECT id, place, found_at FROM gifts ORDER BY id")
@@ -497,6 +497,52 @@ describe("a world stored before the letterbox went up", () => {
       { found_at: 5, id: "kept", place: "cove" },
       { found_at: null, id: "tried", place: "hollow" },
       { found_at: null, id: "waiting", place: "hollow" },
+    ]);
+  });
+});
+
+describe("a world stored before the letterbox moved to the Post Office", () => {
+  /** The change to the store that moved it. */
+  const MOVED = 22;
+
+  it("has what was waiting in it out the front of the Post Office", async () => {
+    const gifts = await runInDurableObject(
+      env.CreatureAgent.getByName("re-posted"),
+      (_agent: CreatureAgent, state) => {
+        const { sql } = state.storage;
+        migrate(sql, MOVED - 1);
+
+        for (const [id, status, place, found] of [
+          ["waiting", "waiting", "hollow", null],
+          ["tried", "waiting", "hollow", 5],
+          ["kept", "judged", "hollow", 5],
+          ["refused", "refused", null, null],
+        ] as const) {
+          sql.exec(
+            `INSERT INTO gifts (
+               id, visitor, name, kind, note, place, left_at, real_at, status,
+               found_at
+             ) VALUES (?, 'v', 'Sam', 'note', 'Hello.', ?, 1, 1, ?, ?)`,
+            id,
+            place,
+            status,
+            found
+          );
+        }
+
+        migrate(sql, MOVED);
+
+        return sql.exec("SELECT id, place FROM gifts ORDER BY id").toArray();
+      }
+    );
+
+    expect(gifts).toStrictEqual([
+      // What Pikku had taken out or kept stays where it was found, and
+      // what was never put in the letterbox is still nowhere.
+      { id: "kept", place: "hollow" },
+      { id: "refused", place: null },
+      { id: "tried", place: "hollow" },
+      { id: "waiting", place: "office" },
     ]);
   });
 });

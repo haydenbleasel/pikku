@@ -216,8 +216,8 @@ export const Gifts = () => {
     <>
       <Intro stamp={envelope}>
         Leave Pikku a short note or a picture, one thing a day. It goes into the
-        letterbox at the Hollow and waits there until Pikku is next home and
-        awake. Pikku keeps what Pikku likes and lets the rest go. Notes and
+        letterbox at the Post Office and waits there until Pikku is next there
+        and awake. Pikku keeps what Pikku likes and lets the rest go. Notes and
         pictures only, never food.
       </Intro>
       {loaded.status === "loading" ? <Note>Looking&hellip;</Note> : null}

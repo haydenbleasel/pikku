@@ -1,7 +1,12 @@
 import { useEffect, useId, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 
-import type { AdminPage, SpendDay, XSeen } from "../../world/admin.ts";
+import type {
+  AdminPage,
+  MailSeen,
+  SpendDay,
+  XSeen,
+} from "../../world/admin.ts";
 import { HAPPENING_MAX_LENGTH } from "../../world/admin.ts";
 import { formatClock } from "../../world/clock.ts";
 import { useAdmin } from "../admin/use-admin.ts";
@@ -16,6 +21,9 @@ import {
   describeTick,
   describeWatch,
   describeTurn,
+  describeMail,
+  describeMailDay,
+  describeMailTrouble,
   describeX,
   describeXDay,
   describeXTrouble,
@@ -360,6 +368,32 @@ const OnX = ({ x, now, onConnect, onDisconnect }: OnXProps) => {
   );
 };
 
+interface ByPostProps {
+  mail: MailSeen;
+  /** The real time the page was read. */
+  now: number;
+}
+
+/**
+ * Pikku's post: the post office it writes through, who is on its roster to
+ * write to, and what has come and gone today. There is nothing here to
+ * press: a creature is let on to a roster by its postmaster, and Pikku's
+ * key is a setting of the Worker's.
+ */
+const ByPost = ({ mail, now }: ByPostProps) => {
+  const trouble = describeMailTrouble(mail, now);
+
+  return (
+    <Section title="Post">
+      <Rows>
+        <Row term="Post office">{describeMail(mail)}</Row>
+        <Row term="Today">{describeMailDay(mail)}</Row>
+        {trouble === null ? null : <Row term="Last trouble">{trouble}</Row>}
+      </Rows>
+    </Section>
+  );
+};
+
 const SAID = {
   empty: "Say what happens first.",
   failed: "The island could not be reached. Try again in a moment.",
@@ -494,6 +528,9 @@ const Open = ({ page, admin, lost }: OpenProps) => {
           onDisconnect={disconnectX}
           x={page.x}
         />
+      )}
+      {page.mail === undefined ? null : (
+        <ByPost mail={page.mail} now={page.now} />
       )}
       <Happen onHappen={happen} />
     </>

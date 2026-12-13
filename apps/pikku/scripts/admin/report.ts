@@ -1,6 +1,9 @@
 import {
   describeBusy,
   describeIsland,
+  describeMail,
+  describeMailDay,
+  describeMailTrouble,
   describeSpent,
   describeState,
   describeTick,
@@ -183,6 +186,23 @@ const reportX = ({ now, x }: AdminPage): string[] => {
   ];
 };
 
+/**
+ * How Pikku's post is getting on, for a Pikku that is set up to have any.
+ * One that is not has nothing to say of it.
+ */
+const reportMail = ({ mail, now }: AdminPage): string[] => {
+  if (mail === undefined || mail.office === null || mail.domain === null) {
+    return [];
+  }
+
+  const trouble = describeMailTrouble(mail, now);
+
+  return [
+    `Post: ${describeMail(mail)} ${describeMailDay(mail)}`,
+    ...(trouble === null ? [] : [`Trouble with the post: ${trouble}`]),
+  ];
+};
+
 /** How Pikku is doing, in a few lines. */
 export const reportStatus = (page: AdminPage, layout: Layout): string => {
   const { island, loop, models, money, now } = page;
@@ -202,6 +222,7 @@ export const reportStatus = (page: AdminPage, layout: Layout): string => {
     `Under way now: ${describeBusy(loop.busy)}`,
     `Watch: ${describeWatch(page)}`,
     ...reportX(page),
+    ...reportMail(page),
     `Spent today: ${describeSpent(money)}, until ${when(money.dayEndsAt, layout)}`,
     `Spent ever: ${dollars(money.ever)}`,
   ].join("\n");

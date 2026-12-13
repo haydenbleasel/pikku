@@ -60,6 +60,8 @@ const KINDS: readonly ActivityKind[] = [
   "gaze",
   "greet",
   "paddle",
+  "sort",
+  "writing",
 ];
 
 const WEATHERS: readonly Weather[] = ["clear", "breezy", "rain", "hot"];
@@ -186,6 +188,8 @@ interface Setting {
   zoom: number;
   /** Whether a few things have been left at the place. */
   gifts: boolean;
+  /** How many letters from other creatures are waiting in the letterbox. */
+  letters: number;
   /** How much work goes into each frame. */
   tier: Tier;
 }
@@ -202,6 +206,7 @@ const readSetting = (search: string): Setting => {
     hour: numberOr(asked.get("hour"), 10),
     gifts: asked.get("gifts") === "on",
     landmark: LANDMARK_IDS.find((id) => id === asked.get("landmark")) ?? null,
+    letters: Math.max(0, Math.round(numberOr(asked.get("letters"), 0))),
     month: monthAsked(asked.get("month")),
     moon: oneOf(MOON_NAMES, asked.get("moon"), OWN),
     tide: oneOf(TIDE_NAMES, asked.get("tide"), OWN),
@@ -336,6 +341,7 @@ export const Studio = () => {
             { id: "d", kind: "picture", place: setting.place, state: "kept" },
           ]
         : [],
+      letters: setting.letters,
       said: null,
       seed,
       thought: setting.thought,
@@ -436,6 +442,7 @@ export const Studio = () => {
         <Amount label="Tip" name="tip" value={setting.tip} />
         <Amount label="Zoom" name="zoom" value={setting.zoom} />
         <Choice label="Tier" name="tier" options={TIERS} value={setting.tier} />
+        <Amount label="Letters" name="letters" value={setting.letters} />
         <label className="flex items-center gap-2 pb-1.5 text-sm/6 font-medium text-stone-700">
           <input defaultChecked={setting.gifts} name="gifts" type="checkbox" />
           Gifts

@@ -70,6 +70,8 @@ export interface View {
   ferry: Ferry | null;
   /** What visitors have left that is on the island now. */
   gifts: readonly GiftOnMap[];
+  /** How many letters from other creatures are waiting at the Post Office. */
+  letters: number;
   /** How high the tide is, from -1 at the lowest there is to 1 at the highest. */
   tide: number;
   /** The moon as it is tonight. */

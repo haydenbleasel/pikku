@@ -52,7 +52,7 @@ const Face = ({ icon: Icon }: FaceProps) => (
   </>
 );
 
-/** How many things are in the letterbox, on a dot at the button's corner. */
+/** How many gifts are in the letterbox, on a dot at the button's corner. */
 const COUNT =
   "paper paper-disc absolute -top-1.5 -right-1.5 grid h-5.5 min-w-5.5 place-items-center px-1.5 text-sm/5 font-extrabold text-paper-bright tabular-nums [--paper-colour:var(--color-brick)] [--paper-turn:9deg]";
 
@@ -111,7 +111,10 @@ interface MenuProps {
   open: PanelId | null;
   /** Asks for a panel to be opened, or for the open one to be shut. */
   onOpen: (panel: PanelId | null) => void;
-  /** How many gifts are in the letterbox, for Pikku to take out. */
+  /**
+   * How many gifts are in the letterbox, for Pikku to take out. Letters from
+   * other creatures wait there as well, and are not counted here.
+   */
   waiting: number;
 }
 

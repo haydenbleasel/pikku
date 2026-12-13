@@ -1,3 +1,4 @@
+import { WELL_KNOWN } from "@pikku/mail/roster";
 import { getAgentByName, routeAgentRequest } from "agents";
 
 import { X_CALLBACK } from "../world/admin.ts";
@@ -14,6 +15,7 @@ import {
 } from "./gift-routes.ts";
 import { guarded } from "./headers.ts";
 import { isTooMany, tooMany } from "./limits.ts";
+import { showKey } from "./mail-routes.ts";
 import { keysFor } from "./turnstile.ts";
 import { lookIn, tellerFor } from "./watch.ts";
 import { finishSignIn } from "./x-routes.ts";
@@ -172,6 +174,12 @@ const respond = async (request: Request, env: Env): Promise<Response> => {
       secret,
       async () => await findPikku(env)
     );
+  }
+
+  // The key a post office knows Pikku by. It is read from a setting, and
+  // the world is not asked for it.
+  if (url.pathname === WELL_KNOWN) {
+    return request.method === "GET" ? await showKey(env.MAIL_KEY) : notFound();
   }
 
   if (url.pathname.startsWith("/api/")) {

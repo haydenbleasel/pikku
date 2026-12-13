@@ -3,7 +3,15 @@ import { MAP_HEIGHT, MAP_WIDTH } from "../../world/map.ts";
 import { hashUnit } from "../../world/random.ts";
 import { coveShare, inlandOf, nearestOnTracks } from "./ground.ts";
 import { HILL, BED, ORCHARD, PATCH, POOL, reachIn } from "./island.ts";
-import { FLAG_AT, SHED, CAFE, clearOf, outsideHaunts } from "./layout.ts";
+import {
+  FLAG_AT,
+  OFFICE_FLOOR,
+  SHED,
+  CAFE,
+  clearOf,
+  clearOfOfficeFront,
+  outsideHaunts,
+} from "./layout.ts";
 import { TAU } from "./maths.ts";
 import { clearOfCovers, lushAt, wetAt } from "./meadow.ts";
 import { noise, patchy } from "./noise.ts";
@@ -151,6 +159,8 @@ const roomFor = (point: Point): boolean =>
   reachIn(ORCHARD, point) > TREE_OFF_ORCHARD &&
   clearOf(SHED, point) > TREE_OFF_WALLS &&
   clearOf(CAFE, point) > TREE_OFF_WALLS &&
+  clearOf(OFFICE_FLOOR, point) > TREE_OFF_WALLS &&
+  clearOfOfficeFront(point) > TREE_OFF_THINGS &&
   clearOfCovers(point) > TREE_OFF_WALLS &&
   clearOfThings(point) > TREE_OFF_THINGS &&
   outsideHaunts(point) > TREE_OFF_HAUNTS &&
@@ -362,6 +372,8 @@ const roomForShrub = (point: Point): boolean =>
   reachIn(ORCHARD, point) > SHRUB_OFF_ORCHARD &&
   clearOf(SHED, point) > SHRUB_OFF_WALLS &&
   clearOf(CAFE, point) > SHRUB_OFF_WALLS &&
+  clearOf(OFFICE_FLOOR, point) > SHRUB_OFF_WALLS &&
+  clearOfOfficeFront(point) > SHRUB_OFF_THINGS &&
   clearOfCovers(point) > SHRUB_OFF_WALLS &&
   clearOfThings(point) > SHRUB_OFF_THINGS &&
   outsideHaunts(point) > SHRUB_OFF_HAUNTS &&

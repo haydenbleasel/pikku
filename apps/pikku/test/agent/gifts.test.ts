@@ -8,7 +8,7 @@ import type {
   GiftChecks,
   Offer,
 } from "../../src/server/creature-agent.ts";
-import { loadSeal } from "../../src/server/db/store.ts";
+import { loadSeal, loadWorld, saveWorld } from "../../src/server/db/store.ts";
 import type { Judge, Judged, Offering } from "../../src/server/jobs/gifts.ts";
 import type { Mind } from "../../src/server/mind/mind.ts";
 import { TurnError } from "../../src/server/mind/mind.ts";
@@ -123,6 +123,25 @@ const rowsOf = (sql: SqlStorage) =>
 
 /** Whether a line has the words of the note these tests remove in it. */
 const isUnkind = (line: string): boolean => line.includes("unkind");
+
+/**
+ * Has Pikku wake beside the letterbox, as if it had bedded down at the Post
+ * Office: what is tested here is what happens there, and not the walk.
+ */
+const wakeByLetterbox = (state: DurableObjectState): void => {
+  const { sql } = state.storage;
+  const world = loadWorld(sql);
+
+  if (world !== null) {
+    saveWorld(sql, {
+      ...world,
+      creature: {
+        ...world.creature,
+        activity: { ...world.creature.activity, placeId: LETTERBOX_PLACE },
+      },
+    });
+  }
+};
 
 /** Where a seeker is pointed. A test moves it by changing the place. */
 interface Target {
@@ -318,6 +337,7 @@ describe("a second gift under the same name", () => {
       env.CreatureAgent.getByName("regular"),
       async (agent: CreatureAgent, state) => {
         await agent.onStart();
+        wakeByLetterbox(state);
         agent.useMind(seeker(seen, { place: LETTERBOX_PLACE }));
         agent.useGiftChecks(TRUSTING);
         agent.useJudge(judging(KEEPS));
@@ -377,6 +397,7 @@ describe("a letterbox with several things in it", () => {
       env.CreatureAgent.getByName("popular"),
       async (agent: CreatureAgent, state) => {
         await agent.onStart();
+        wakeByLetterbox(state);
         const target: Target = { place: LETTERBOX_PLACE };
         agent.useMind(seeker([], target));
         agent.useGiftChecks(TRUSTING);
@@ -440,8 +461,9 @@ describe("a letterbox with several things in it", () => {
 
     const result = await runInDurableObject(
       env.CreatureAgent.getByName("prompt"),
-      async (agent: CreatureAgent) => {
+      async (agent: CreatureAgent, state) => {
         await agent.onStart();
+        wakeByLetterbox(state);
         agent.useMind(seeker(seen, { place: LETTERBOX_PLACE }));
         agent.useGiftChecks(TRUSTING);
         agent.useJudge(judging(KEEPS));
@@ -493,8 +515,9 @@ describe("a letterbox with several things in it", () => {
 
     const result = await runInDurableObject(
       env.CreatureAgent.getByName("sitting"),
-      async (agent: CreatureAgent) => {
+      async (agent: CreatureAgent, state) => {
         await agent.onStart();
+        wakeByLetterbox(state);
         agent.useMind(sitter);
         agent.useGiftChecks(TRUSTING);
         agent.useJudge(judging(KEEPS));
@@ -555,8 +578,9 @@ describe("a letterbox with several things in it", () => {
 
     const result = await runInDurableObject(
       env.CreatureAgent.getByName("held-post"),
-      async (agent: CreatureAgent) => {
+      async (agent: CreatureAgent, state) => {
         await agent.onStart();
+        wakeByLetterbox(state);
         agent.useMind(seeker([], { place: LETTERBOX_PLACE }));
         agent.useGiftChecks(TRUSTING);
         agent.useJudge(judging(KEEPS, shown));
@@ -1132,7 +1156,7 @@ describe("a picture left for Pikku", () => {
       env.CreatureAgent.getByName(CREATURE_NAME),
       async (agent: CreatureAgent) => {
         await agent.onStart();
-        const target: Target = { place: "hollow" };
+        const target: Target = { place: LETTERBOX_PLACE };
         agent.useMind(seeker([], target));
         agent.useGiftChecks({
           picture: (url) => {
@@ -1287,7 +1311,7 @@ describe("a picture left for Pikku", () => {
       env.CreatureAgent.getByName("picky"),
       async (agent: CreatureAgent) => {
         await agent.onStart();
-        const target: Target = { place: "hollow" };
+        const target: Target = { place: LETTERBOX_PLACE };
         const seen: Observation[] = [];
         agent.useMind(seeker(seen, target));
         agent.useGiftChecks(TRUSTING);
@@ -1322,7 +1346,7 @@ describe("a picture left for Pikku", () => {
       env.CreatureAgent.getByName("mislaid"),
       async (agent: CreatureAgent, state) => {
         await agent.onStart();
-        const target: Target = { place: "hollow" };
+        const target: Target = { place: LETTERBOX_PLACE };
         agent.useMind(seeker([], target));
         agent.useGiftChecks(TRUSTING);
         agent.useJudge(judging(KEEPS, shown));
@@ -1533,7 +1557,7 @@ describe("a picture left for Pikku", () => {
       env.CreatureAgent.getByName("on-its-way"),
       async (agent: CreatureAgent, state) => {
         await agent.onStart();
-        agent.useMind(seeker([], { place: "hollow" }));
+        agent.useMind(seeker([], { place: LETTERBOX_PLACE }));
         agent.useGiftChecks(TRUSTING);
         agent.useJudge(judging(KEEPS));
         // Pikku is home and awake, beside the letterbox, before it comes.
@@ -1589,7 +1613,7 @@ describe("a gift an admin takes off the island", () => {
       env.CreatureAgent.getByName("taken"),
       async (agent: CreatureAgent, state) => {
         await agent.onStart();
-        const target: Target = { place: "hollow" };
+        const target: Target = { place: LETTERBOX_PLACE };
         agent.useMind(seeker(seen, target));
         agent.useGiftChecks(TRUSTING);
         agent.useJudge(judging(KEEPS));
@@ -1702,7 +1726,7 @@ describe("a gift an admin takes off the island", () => {
       env.CreatureAgent.getByName("taken-early"),
       async (agent: CreatureAgent) => {
         await agent.onStart();
-        const target: Target = { place: "hollow" };
+        const target: Target = { place: LETTERBOX_PLACE };
         agent.useMind(seeker(seen, target));
         agent.useGiftChecks(TRUSTING);
         agent.useJudge(judging(KEEPS, shown));
@@ -1755,7 +1779,7 @@ describe("a gift that is removed while Pikku is looking at it", () => {
       env.CreatureAgent.getByName("taken-midway"),
       async (agent: CreatureAgent, state) => {
         await agent.onStart();
-        const target: Target = { place: "hollow" };
+        const target: Target = { place: LETTERBOX_PLACE };
         agent.useMind(seeker(seen, target));
         agent.useGiftChecks(TRUSTING);
         agent.useJudge(() => looking.promise);
@@ -1811,7 +1835,7 @@ describe("a gift that cannot be looked at", () => {
       env.CreatureAgent.getByName("unlucky"),
       async (agent: CreatureAgent, state) => {
         await agent.onStart();
-        const target: Target = { place: "hollow" };
+        const target: Target = { place: LETTERBOX_PLACE };
         const seen: Observation[] = [];
         agent.useMind(seeker(seen, target));
         agent.useGiftChecks(TRUSTING);

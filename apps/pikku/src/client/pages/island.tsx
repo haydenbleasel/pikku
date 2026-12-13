@@ -179,7 +179,11 @@ const World = ({
   );
 };
 
-/** How many gifts are in the letterbox, as far as is known yet. */
+/**
+ * How many gifts are in the letterbox, as far as is known yet. A letter from
+ * another creature waits there too, and the island shows it with the rest,
+ * but it is no gift: the way to the gifts counts gifts alone.
+ */
 const inLetterbox = (state: ViewerState | null): number =>
   waitingIn(state?.gifts ?? []);
 

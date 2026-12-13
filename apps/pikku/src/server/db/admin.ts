@@ -122,6 +122,9 @@ export const spendSince = (sql: SqlStorage, since: number): SpendRow[] => [
      SELECT day_start, 'mind', dollars, turns FROM turn_days
      UNION ALL
      SELECT ${dayOf("judged_real_at")}, 'gifts', dollars, 1 FROM x_mentions
+     WHERE judged_real_at IS NOT NULL
+     UNION ALL
+     SELECT ${dayOf("judged_real_at")}, 'gifts', dollars, 1 FROM mail_in
      WHERE judged_real_at IS NOT NULL`,
     since
   ),
@@ -152,7 +155,8 @@ export const spentEver = (sql: SqlStorage): number =>
          COALESCE((SELECT SUM(dollars) FROM reads), 0) +
          COALESCE((SELECT SUM(dollars) FROM gifts), 0) +
          COALESCE((SELECT SUM(dollars) FROM makes), 0) +
-         COALESCE((SELECT SUM(dollars) FROM x_mentions), 0) AS dollars`
+         COALESCE((SELECT SUM(dollars) FROM x_mentions), 0) +
+         COALESCE((SELECT SUM(dollars) FROM mail_in), 0) AS dollars`
     )
     .one().dollars;
 

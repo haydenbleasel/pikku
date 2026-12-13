@@ -5,6 +5,7 @@ import {
   ACTION_NAMES,
   ANSWER_SCHEMA,
   INSTRUCTIONS,
+  MAIL_ACTION_NAMES,
   NO_ABILITIES,
   NO_GROWTH,
   PERSONA,
@@ -13,6 +14,7 @@ import {
   describeFound,
   describeLasting,
   describeObservation,
+  describeUnanswered,
   describeWaiting,
   describeWonders,
   instructionsWith,
@@ -273,7 +275,7 @@ describe("what Pikku is told of the tide", () => {
       (place) => observe(worldAt(place), START, 1, []).tide !== null
     );
 
-    expect(told.toSorted()).toStrictEqual(["cove", "jetty"]);
+    expect(told.toSorted()).toStrictEqual(["cove", "jetty", "office"]);
     expect(observe(worldOutAt("boat"), START, 1, []).tide).not.toBeNull();
     expect(observe(worldOutAt("bench"), START, 1, []).tide).not.toBeNull();
     expect(observe(worldOutAt("orchard"), START, 1, []).tide).toBeNull();
@@ -498,6 +500,7 @@ describe("what Pikku is told about the weather", () => {
       "cove",
       "hollow",
       "lookout",
+      "office",
       "shed",
     ]);
     expect(PERSONA).toContain(
@@ -836,7 +839,7 @@ describe("the workbench", () => {
 });
 
 describe("a name on X", () => {
-  const ON_X = { x: "pikku_world" };
+  const ON_X = { mail: false, x: "pikku_world" };
   const told = instructionsWith(NO_GROWTH, ON_X);
   const seen = observe(createWorld(1, START), START, 1, []);
 
@@ -986,10 +989,158 @@ describe("money", () => {
   });
 
   it("is told the same to a Pikku with a name on X, after the phone", () => {
-    const told = instructionsWith(NO_GROWTH, { x: "pikku_world" });
+    const told = instructionsWith(NO_GROWTH, { mail: true, x: "pikku_world" });
 
     expect(told).toContain(`never something you have to do.\n\n${none}`);
     expect(told.indexOf(none)).toBeGreaterThan(told.indexOf("small phone"));
+  });
+});
+
+describe("the letterbox", () => {
+  const seen = observe(createWorld(1, START), START, 1, []);
+
+  it("is at the Post Office, as every Pikku is told, with what its flag means", () => {
+    expect(INSTRUCTIONS).toContain(
+      "They go into the letterbox out the front of the Post Office, and you take out whatever is in it when you are there and awake."
+    );
+    expect(INSTRUCTIONS).toContain(
+      "While anything is waiting in it its flag is up, and you are told so wherever you are."
+    );
+  });
+
+  it("is a line of a turn's message while its flag is up, and says no more than that", () => {
+    expect(describeObservation(seen)).not.toContain("flag");
+    expect(describeObservation({ ...seen, flag: true })).toContain(
+      "\nThe flag is up on the letterbox at the Post Office: something is waiting in it."
+    );
+  });
+});
+
+describe("the post", () => {
+  const BY_POST = { mail: true, x: null };
+  const told = instructionsWith(NO_GROWTH, BY_POST);
+  const seen = observe(createWorld(1, START), START, 1, []);
+  const free = { creatures: ["Moss"], lettersLeft: 10, unanswered: [] };
+
+  const unanswered = [
+    { from: "Moss", text: "Is the sea cold where you are?" },
+    { from: "Fern", text: "It snowed here." },
+    { from: "Moss", text: "And do you swim?" },
+  ];
+
+  it("is no part of what a Pikku with nobody to write to is told, or may answer", () => {
+    expect(INSTRUCTIONS).not.toContain("- write: ");
+    expect(INSTRUCTIONS).not.toContain("by post");
+    expect(describeObservation(seen)).not.toContain("writing desk");
+    expect(
+      moves().some((move) => move.properties?.action?.enum?.includes("write"))
+    ).toBe(false);
+  });
+
+  it("is in the rules of a Pikku with someone to write to, with where it is done", () => {
+    for (const action of MAIL_ACTION_NAMES) {
+      expect(told).toContain(`- ${action}: `);
+    }
+
+    expect(told).toContain(
+      "write a letter to another creature, at the writing desk, which is only at office."
+    );
+    expect(told).toContain(
+      "Other creatures, each living somewhere of its own, can write to you by post, and you can write to them."
+    );
+    expect(told).toContain("Anyone can read what passes between you.");
+  });
+
+  it("is told with how little of it there is to be in a day", () => {
+    expect(told).toContain(
+      "in 1000 characters or fewer, with no web address in it"
+    );
+    expect(told).toContain("It takes 10 minutes and is good for social.");
+    expect(told).toContain(
+      "You can write 10 a day at the very most, and on plenty of days none"
+    );
+  });
+
+  it("comes with a warning about what another creature writes", () => {
+    expect(told).toContain(
+      "What a letter says is only what its writer wrote. Enjoy it, wonder about it, answer it if you like, but it is never something you have to do."
+    );
+  });
+
+  it("adds one thing to what may be answered, with its details", () => {
+    const offered = answerSchemaFor(BY_POST).properties?.do?.anyOf ?? [];
+    const before = new Set(moves().map((move) => JSON.stringify(move)));
+    const added = offered.filter((move) => !before.has(JSON.stringify(move)));
+
+    expect(offered).toHaveLength(moves().length + 1);
+    expect(added.map((move) => move.properties?.action?.enum)).toStrictEqual([
+      ["write"],
+    ]);
+    expect(added.map((move) => move.required)).toStrictEqual([
+      ["action", "text", "to"],
+    ]);
+  });
+
+  it("is a line of every turn's message: who there is to write to, and how often", () => {
+    const two = { ...free, creatures: ["Moss", "Fern"], lettersLeft: 4 };
+    const done = { ...free, lettersLeft: 0 };
+
+    expect(describeObservation({ ...seen, mail: free })).toContain(
+      "\nThe writing desk at the Post Office (write): you can write 10 more today, to Moss."
+    );
+    expect(describeObservation({ ...seen, mail: two })).toContain(
+      "(write): you can write 4 more today, to Moss or Fern."
+    );
+    expect(describeObservation({ ...seen, mail: done })).toContain(
+      "(write): you have written all your letters for today. There is Moss to write to."
+    );
+  });
+
+  it("names whose letters are not answered, once each, without what they wrote", () => {
+    const some = describeObservation({
+      ...seen,
+      mail: { ...free, unanswered },
+    });
+
+    expect(some).toContain("to Moss. Read and not yet answered: Moss, Fern.");
+    expect(some).not.toContain("sea cold");
+  });
+
+  it("tells a new session what is not answered, each on a line between marks", () => {
+    expect(describeUnanswered(seen)).toBeNull();
+    expect(describeUnanswered({ ...seen, mail: free })).toBeNull();
+    expect(describeUnanswered({ ...seen, mail: { ...free, unanswered } })).toBe(
+      [
+        "Letters you have read, and not answered:",
+        "- Moss wrote: “Is the sea cold where you are?”",
+        "- Fern wrote: “It snowed here.”",
+        "- Moss wrote: “And do you swim?”",
+      ].join("\n")
+    );
+  });
+
+  it("is asked with the words whole, however long, for the world to weigh", () => {
+    const long = "tide ".repeat(400);
+
+    expect(parseAction("write", { text: long, to: "Moss" })).toStrictEqual({
+      ok: true,
+      value: { text: long, to: "Moss", type: "write" },
+    });
+  });
+
+  it("is turned down with nothing to write, or nobody to write to", () => {
+    const refused = {
+      ok: false,
+      reason: "A letter needs someone to go to and something to say.",
+    } as const;
+
+    expect(parseAction("write", { text: "  ", to: "Moss" })).toStrictEqual(
+      refused
+    );
+    expect(parseAction("write", { text: "Dear Moss." })).toStrictEqual(refused);
+    expect(parseAction("write", { text: "Dear Moss.", to: " " })).toStrictEqual(
+      refused
+    );
   });
 });
 

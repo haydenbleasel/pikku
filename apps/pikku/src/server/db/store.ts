@@ -7,6 +7,8 @@ import { withoutRepeats } from "../diary.ts";
 import type { Done, LoopState, TurnRecord } from "../heartbeat.ts";
 import { createLoop } from "../heartbeat.ts";
 import type { Reading } from "../jobs/reader.ts";
+import type { MailState } from "../mail.ts";
+import { NO_MAIL } from "../mail.ts";
 import type { Interest } from "../memory/interests.ts";
 import type { MemoryState, Proposal, Report } from "../memory/memory.ts";
 import { emptyMemory } from "../memory/memory.ts";
@@ -359,6 +361,55 @@ const MIGRATIONS: readonly string[] = [
     real_at INTEGER NOT NULL
   );
   `,
+  // The letterbox moved from the Hollow to the front of the Post Office,
+  // and whatever was waiting in it went with it. What Pikku had already
+  // taken out, or kept, stays where it was found.
+  `
+  UPDATE gifts SET place = 'office'
+  WHERE status = 'waiting' AND found_at IS NULL AND place IS NOT NULL;
+  `,
+  // The post: what is kept about the post office, the letters other
+  // creatures have written to Pikku, and the letters Pikku has written.
+  `
+  CREATE TABLE mail (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    state TEXT NOT NULL
+  );
+  CREATE TABLE mail_in (
+    id INTEGER PRIMARY KEY,
+    domain TEXT NOT NULL,
+    name TEXT,
+    text TEXT,
+    real_at INTEGER NOT NULL,
+    status TEXT NOT NULL,
+    why TEXT,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    judged_real_at INTEGER,
+    told_at INTEGER,
+    told_real_at INTEGER,
+    model TEXT,
+    input_tokens INTEGER NOT NULL DEFAULT 0,
+    cached_tokens INTEGER NOT NULL DEFAULT 0,
+    output_tokens INTEGER NOT NULL DEFAULT 0,
+    reasoning_tokens INTEGER NOT NULL DEFAULT 0,
+    dollars REAL NOT NULL DEFAULT 0
+  );
+  CREATE INDEX mail_in_real_at ON mail_in (real_at);
+  CREATE TABLE mail_out (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    call_id TEXT NOT NULL UNIQUE,
+    day INTEGER NOT NULL,
+    at INTEGER NOT NULL,
+    real_at INTEGER NOT NULL,
+    domain TEXT NOT NULL,
+    name TEXT NOT NULL,
+    text TEXT NOT NULL,
+    status TEXT NOT NULL,
+    letter INTEGER,
+    error TEXT,
+    told_at INTEGER
+  );
+  `,
 ];
 
 /**
@@ -403,6 +454,7 @@ interface Saved {
   clock: ClockAnchor;
   interests: readonly SavedInterest[];
   loop: LoopState;
+  mail: MailState;
   memory: MemoryState;
   mind: SessionState;
   questions: QuestionState;
@@ -468,6 +520,19 @@ export const loadX = (sql: SqlStorage): XState => ({
 
 export const saveX = (sql: SqlStorage, state: XState): void => {
   saveState(sql, "x", state);
+};
+
+/**
+ * What is kept about the post. A Pikku that has never had any has nothing
+ * kept, and one kept before a field was added is given its default.
+ */
+export const loadMail = (sql: SqlStorage): MailState => ({
+  ...NO_MAIL,
+  ...loadState(sql, "mail"),
+});
+
+export const saveMail = (sql: SqlStorage, state: MailState): void => {
+  saveState(sql, "mail", state);
 };
 
 export const saveClock = (sql: SqlStorage, anchor: ClockAnchor): void => {
@@ -717,8 +782,12 @@ export const spentSince = (sql: SqlStorage, realAt: number): number =>
          COALESCE((SELECT SUM(dollars) FROM makes WHERE real_at >= ?), 0) +
          COALESCE(
            (SELECT SUM(dollars) FROM x_mentions WHERE judged_real_at >= ?), 0
+         ) +
+         COALESCE(
+           (SELECT SUM(dollars) FROM mail_in WHERE judged_real_at >= ?), 0
          )
          AS dollars`,
+      realAt,
       realAt,
       realAt,
       realAt,

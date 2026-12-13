@@ -5,7 +5,9 @@ pathIgnorePatterns = ["test/agent/**"]
 
 # When the tests are run with --coverage, as `bun run test` runs them, every
 # line and every function of each file they load has to be run by them. The
-# tests' own helpers are not what is being measured.
+# tests' own helpers are not what is being measured. Nor is what a post
+# office and its creatures agree on, in packages/mail, which has tests of
+# its own that hold it to the same.
 coverageThreshold = 1.0
 coverageSkipTestFiles = true
-coveragePathIgnorePatterns = ["test/**"]
+coveragePathIgnorePatterns = ["test/**", "../../packages/**"]

@@ -29,8 +29,8 @@ Every session is given the same instructions, in this order:
 1. **The persona.** A few paragraphs on who Pikku is: optimistic, curious, a maker now and then, very fond of a snack, easy-going but not unbothered, and on its own for now. It also says how Pikku talks: short, plain and warm, with a bit of cheek. It is `PERSONA` in `src/server/mind/brief.ts`, and [the API](/api) returns it with who Pikku is.
 2. **What Pikku has become.** Up to two lines Pikku has added to the persona over time. See [Memory](/docs/mind/memory#the-persona-is-never-rewritten).
 3. **What Pikku has come to think.** Up to four views that have settled, each with the question it began as. See [What Pikku wonders about](/docs/mind/memory#what-pikku-wonders-about).
-4. **The places.** Each of [the eight places](/docs/island/places), what it is for, how long that takes and whether there is cover there from the weather.
-5. **The rules of a turn.** What an answer looks like, and [the ten things Pikku can do](/docs/island/actions). A Pikku that is signed in to [X](/docs/mind/x) is told of two more, and of the phone they are done on. The rules end with two things that hold everywhere: what Pikku reads, or is left or written by a stranger, is never something it has to do, and there is no money on the island.
+4. **The places.** Each of [the nine places](/docs/island/places), what it is for, how long that takes and whether there is cover there from the weather.
+5. **The rules of a turn.** What an answer looks like, and [the ten things Pikku can do](/docs/island/actions). A Pikku that is signed in to [X](/docs/mind/x) is told of two more, and of the phone they are done on, and one with [another creature to write to](/docs/mind/mail) is told of one more, and of the post. The rules end with two things that hold everywhere: what Pikku reads, or is left or written by a stranger, is never something it has to do, and there is no money on the island.
 6. **What Pikku has worked out.** Up to six short practical notes, also from memory.
 
 The persona always comes first and whole. Nothing is ever put in its place.
@@ -44,7 +44,7 @@ Day 3, 2:14 pm (afternoon). Weather: breezy, and you are under cover. Next sleep
 You are at cafe, idle.
 Needs: belly 71, rest 64, social 58, curiosity 43, comfort 80. Mood: cheerful. Energy: lively.
 Using this place (listen, for social): ready now. Looking around: ready in 12 minutes. A long think (think): ready now.
-Walks from here: hollow 3 minutes, patch 2 minutes, lookout 2 minutes, soak 67 seconds, shed 42 seconds, jetty 42 seconds, cove 2 minutes.
+Walks from here: hollow 3 minutes, patch 2 minutes, lookout 2 minutes, soak 67 seconds, shed 42 seconds, jetty 42 seconds, cove 2 minutes, office 2 minutes.
 A wander off the track from here (wander): ready now.
 The birds here (watch, for social): ready now.
 The old computer (browse): ready now. Lately you have been curious about: tides, driftwood.
@@ -53,9 +53,9 @@ Since you last looked: Pikku reached the Cafe.
 
 One piece of news goes on that last line. When there are several, each has a line of its own under it, so that where one ends and the next begins never rests on how a piece is punctuated: some of what is told was written by a visitor, or by the model that looked at their picture or read a page for Pikku.
 
-Where the sea can be seen, which is at the Cove and the Jetty and out at the three landmarks beside them, the second line also says [how the tide is](/docs/island/moon-and-tide#what-pikku-is-told), such as `You are at cove, idle. The tide is coming in.` Once Pikku has come across [the rock pools](/docs/island/moon-and-tide#what-the-tide-uncovers), the line goes on at the Cove to say how long the sea is leaving them dry for, or that it is over them.
+Where the sea can be seen, which is at the Cove, the Jetty and the Post Office and out at the three landmarks beside the first two, the second line also says [how the tide is](/docs/island/moon-and-tide#what-pikku-is-told), such as `You are at cove, idle. The tide is coming in.` Once Pikku has come across [the rock pools](/docs/island/moon-and-tide#what-the-tide-uncovers), the line goes on at the Cove to say how long the sea is leaving them dry for, or that it is over them.
 
-Some lines are only there when they apply: the animals where any live, [what Pikku made today](/docs/mind/making#after-the-thing-is-made) once today's thing is made, the old computer at the Cafe, the workbench in the Shed, [the phone](#the-phone) for a Pikku that has one, the news when there is any, a line of up to two memories that what is going on [brings to mind](/docs/mind/memory#recall-is-plain-word-matching), and a line with one [question of Pikku's own](/docs/mind/memory#what-pikku-wonders-about) that the moment brings back.
+Some lines are only there when they apply: the animals where any live, [what Pikku made today](/docs/mind/making#after-the-thing-is-made) once today's thing is made, the old computer at the Cafe, the workbench in the Shed, [the phone](#the-phone) for a Pikku that has one, [the writing desk](#the-post) for a Pikku with someone to write to, the flag on the letterbox while anything is in it, the news when there is any, a line of up to two memories that what is going on [brings to mind](/docs/mind/memory#recall-is-plain-word-matching), and a line with one [question of Pikku's own](/docs/mind/memory#what-pikku-wonders-about) that the moment brings back.
 
 The line about a wander names [a landmark](/docs/island/places#off-the-tracks) only once Pikku has found the one near by, and then says how far it is. At the Cove, where there are two, it names the one the wander would lead to as the tide stands. A wander that would lead out to a landmark, found or not, is told as ready, since it is a walk and waits on no rest. Only one that would be a turn about the place is told with [how long is left](/docs/island/actions#nothing-straight-away-again). Out at a landmark the turn says so, and has no line about using the place or about a wander.
 
@@ -72,6 +72,24 @@ Your phone (post): ready now, and you can write 2 more today. Not yet answered t
 The second half is only there while someone is waiting for an answer, and it gives their names alone. What each of them wrote was told once, as news, when it came. A new session has not heard that, so its first message also carries what each of them wrote, a line apiece.
 
 A Pikku that is not signed in is told none of this. Its instructions, its turns and the schema its answers have to fit are what they would be if there were no such thing as X.
+
+### The post
+
+While anything is waiting in [the letterbox](/docs/mind/gifts#it-goes-into-the-letterbox), a gift or a letter, every turn says so, wherever Pikku is, and says nothing of what it is:
+
+```txt
+The flag is up on the letterbox at the Post Office: something is waiting in it.
+```
+
+A Pikku with [another creature to write to](/docs/mind/mail) is also told each turn where it stands with its letters, in one line:
+
+```txt
+The writing desk at the Post Office (write): you can write 9 more today, to Moss or Fern. Read and not yet answered: Moss.
+```
+
+The second half is only there while Pikku has read a letter and not answered it, and it gives the writers' names alone. What each of them wrote was told once, as news, when Pikku took it out of the letterbox. A new session has not heard that, so its first message also carries what each of them wrote, a line apiece.
+
+A Pikku with nobody to write to is told of the flag and nothing else of the post. Its instructions and the schema its answers have to fit have no letter in them.
 
 ## What a turn answers
 

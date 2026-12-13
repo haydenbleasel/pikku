@@ -5,6 +5,7 @@ export default defineMeta({
     "development",
     "costs",
     "gifts",
+    "mail",
     "x",
     "admin",
     "deploying",

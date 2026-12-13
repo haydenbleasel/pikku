@@ -1,4 +1,12 @@
-import { AtSign, Hammer, MessageCircle, Search, Send } from "lucide-react";
+import {
+  AtSign,
+  Hammer,
+  Mail,
+  MessageCircle,
+  Search,
+  Send,
+  Stamp,
+} from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -20,10 +28,13 @@ const REFRESH_MS = 15_000;
 
 /**
  * What came of an idea is marked, so that it is found among the rest, and
- * so is what was written to Pikku on X and what Pikku wrote there.
+ * so is what was written to Pikku on X and what Pikku wrote there, a letter
+ * that came for Pikku from another creature and one that Pikku posted.
  */
 const MARKS: ReadonlyMap<DiaryEntry["kind"], LucideIcon> = new Map([
+  ["letter", Mail],
   ["made", Hammer],
+  ["mailed", Stamp],
   ["mention", AtSign],
   ["posted", Send],
   ["read", Search],

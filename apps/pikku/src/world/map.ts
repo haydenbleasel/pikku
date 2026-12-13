@@ -23,6 +23,7 @@ export const PLACE_IDS = [
   "cafe",
   "jetty",
   "cove",
+  "office",
 ] as const;
 
 export type PlaceId = (typeof PLACE_IDS)[number];
@@ -92,6 +93,15 @@ export const PLACES: Readonly<Record<PlaceId, Place>> = {
     x: 760,
     y: 420,
   },
+  office: {
+    blurb:
+      "A little post office above the south shore, with a counter under its porch and a letterbox out the front.",
+    id: "office",
+    name: "the Post Office",
+    sheltered: true,
+    x: 548,
+    y: 590,
+  },
   patch: {
     blurb:
       "A patch of soft green leaves and berry bushes, with a pot on the fire. Good for eating.",
@@ -138,14 +148,8 @@ const TRACKS: readonly Track[] = [
   { from: "shed", to: "lookout", via: [{ x: 665, y: 180 }] },
   { from: "shed", to: "cafe", via: [{ x: 745, y: 345 }] },
   { from: "cafe", to: "jetty", via: [{ x: 815, y: 490 }] },
-  {
-    from: "cove",
-    to: "jetty",
-    via: [
-      { x: 450, y: 580 },
-      { x: 650, y: 590 },
-    ],
-  },
+  { from: "cove", to: "office", via: [{ x: 450, y: 580 }] },
+  { from: "office", to: "jetty", via: [{ x: 650, y: 590 }] },
 ];
 
 /** How many straight pieces each bend of a track is drawn and walked as. */

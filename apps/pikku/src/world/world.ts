@@ -47,7 +47,9 @@ export type WorldEventKind =
   | "finished"
   | "gift"
   | "happened"
+  | "letter"
   | "made"
+  | "mailed"
   | "mention"
   | "posted"
   | "read"
@@ -63,8 +65,9 @@ export interface WorldEvent {
   text: string;
   /**
    * The page it is about, for something Pikku read on the web, the page of
-   * this site that shows it, for something Pikku made, or the post itself,
-   * for something Pikku wrote on X.
+   * this site that shows it, for something Pikku made, the post itself, for
+   * something Pikku wrote on X, or the thread at the post office, for a
+   * letter to Pikku or from Pikku.
    */
   link?: string;
   /**

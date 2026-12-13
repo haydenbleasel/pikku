@@ -46,8 +46,10 @@ export interface TurnSeen {
 }
 
 /**
- * Work beside the mind that can be under way. The last two are on X: a post
- * being sent, and what has been written to Pikku being read or looked at.
+ * Work beside the mind that can be under way. `post` and `mentions` are on
+ * X: a post being sent, and what has been written to Pikku being read or
+ * looked at. `letter` and `mail` are at the post office: a letter of
+ * Pikku's being posted, and the mail being collected or looked at.
  */
 export type Busy =
   | "heartbeat"
@@ -56,7 +58,9 @@ export type Busy =
   | "gift"
   | "make"
   | "post"
-  | "mentions";
+  | "mentions"
+  | "letter"
+  | "mail";
 
 /** Where X sends someone back to once they have said yes or no to a sign-in. */
 export const X_CALLBACK = "/api/x/callback";
@@ -116,6 +120,38 @@ export interface XSeen {
    * What went wrong the last time asking X for something went wrong, and
    * the real time it did. Null if nothing has since Pikku was last signed
    * in or out.
+   */
+  trouble: { why: string; at: number } | null;
+}
+
+/** Pikku's post, as an admin is shown it. */
+export interface MailSeen {
+  /**
+   * Where the post office is, as it is set. Null if there is no post: the
+   * address, the domain or the key is missing, or is not what it should be.
+   */
+  office: string | null;
+  /** The domain Pikku is on the post office's roster as, as it is set. */
+  domain: string | null;
+  /**
+   * Whether the post office has Pikku on its roster, as it last said. Until
+   * it has, Pikku is offered nobody to write to.
+   */
+  listed: boolean;
+  /** The names of the other creatures on the roster, as it last said. */
+  creatures: string[];
+  /** How many letters Pikku has written today. */
+  written: number;
+  /** How many letters are at the Post Office for Pikku to collect. */
+  waiting: number;
+  /** How many letters Pikku has read and not answered. */
+  unanswered: number;
+  /** How many letters have been taken in today. */
+  read: number;
+  /**
+   * What went wrong the last time asking the post office for something went
+   * wrong, and the real time it did. Null if nothing has since it last went
+   * right.
    */
   trouble: { why: string; at: number } | null;
 }
@@ -193,6 +229,8 @@ export interface AdminPage {
   };
   /** Pikku's name on X. A Pikku from before it could have one says nothing. */
   x?: XSeen;
+  /** Pikku's post. A Pikku from before there was any says nothing. */
+  mail?: MailSeen;
 }
 
 /**

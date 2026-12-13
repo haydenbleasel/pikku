@@ -53,10 +53,11 @@ export const GIFTS_WAITING = 12;
 
 /**
  * The place the letterbox stands at, which is where everything a visitor
- * leaves goes. It is where Pikku sleeps, so Pikku is never away from it for
- * long.
+ * leaves goes: out the front of the Post Office, where a letter from
+ * another creature waits as well. Its flag is up while anything is in it,
+ * and Pikku is told so, wherever Pikku is.
  */
-export const LETTERBOX_PLACE: PlaceId = "hollow";
+export const LETTERBOX_PLACE: PlaceId = "office";
 
 /** How many gifts Pikku kept are still shown where they were found. */
 export const GIFTS_SHOWN = 6;

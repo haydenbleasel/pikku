@@ -7,6 +7,8 @@
  * site is being worked on.
  */
 
+import { WELL_KNOWN } from "@pikku/mail/roster";
+
 /** The docs' assistant, which Blume builds and answers. */
 const ASSISTANT = "/api/ask";
 
@@ -29,8 +31,10 @@ const isSites = (pathname: string): boolean =>
 
 /**
  * Whether the world answers this path itself: the live connection to it,
- * and everything under `/api/` that is not the site's.
+ * everything under `/api/` that is not the site's, and the address a post
+ * office reads Pikku's key from.
  */
 export const isWorlds = (pathname: string): boolean =>
   pathname.startsWith("/agents/") ||
+  pathname === WELL_KNOWN ||
   (pathname.startsWith("/api/") && !isSites(pathname));

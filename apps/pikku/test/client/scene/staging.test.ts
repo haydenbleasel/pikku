@@ -7,9 +7,14 @@ import {
 } from "../../../src/client/scene/ground.ts";
 import { isOnJetty } from "../../../src/client/scene/island.ts";
 import {
+  COUNTER_AT,
+  DESK_AT,
   HAUNTS,
   LANDMARK_STANDS,
+  LETTERBOX_AT,
+  OFFICE_FLOOR,
   OUTLOOK,
+  PORCH,
   ROCK_POOLS_AT,
   SEATS,
   SHED,
@@ -301,6 +306,8 @@ describe("staging Pikku in the scene", () => {
         ["paddle", "cove"],
         ["greet", "jetty"],
         ["tinker", "shed"],
+        ["sort", "office"],
+        ["writing", "office"],
         ["inspecting", "lookout"],
         ["watching", "soak"],
         ["waiting", "cafe"],
@@ -321,6 +328,102 @@ describe("staging Pikku in the scene", () => {
     });
 
     expect(moved).toStrictEqual([]);
+  });
+
+  it("stands at the Post Office looking at the letterbox out the front", () => {
+    const idling = creatureDoing({
+      endsAt: null,
+      kind: "idle",
+      placeId: "office",
+      startedAt: 0,
+    });
+
+    const staged = stage(idling, 5000);
+
+    const towards = Math.atan2(
+      LETTERBOX_AT.at.y - PLACES.office.y,
+      LETTERBOX_AT.at.x - PLACES.office.x
+    );
+
+    expect(staged.at).toStrictEqual(PLACES.office);
+    expect(staged.stance).toBe("standing");
+    expect(staged.heading).toBeCloseTo(towards);
+    expect(OUTLOOK.office).toStrictEqual(LETTERBOX_AT.at);
+  });
+
+  it("walks in under the porch to the counter to sort the post, and stands facing it", () => {
+    const sorting = creatureDoing({
+      endsAt: 8 * MINUTES,
+      kind: "sort",
+      placeId: "office",
+      startedAt: 0,
+    });
+
+    const spot = SPOTS.sort?.at ?? PLACES.office;
+    const settled = stage(sorting, 4 * MINUTES);
+    const towards = Math.atan2(COUNTER_AT.y - spot.y, COUNTER_AT.x - spot.x);
+
+    expect(stage(sorting, 1000).stance).toBe("walking");
+    expect(settled).toMatchObject({
+      at: spot,
+      kind: "sort",
+      stance: "standing",
+    });
+    expect(settled.heading).toBeCloseTo(towards);
+    expect(isIn(PORCH, settled.at)).toBeTruthy();
+    expect(stage(sorting, 8 * MINUTES - 1000).stance).toBe("walking");
+  });
+
+  it("walks in to the stool at the desk to write a letter, facing the desk", () => {
+    const writing = creatureDoing({
+      endsAt: 10 * MINUTES,
+      kind: "writing",
+      placeId: "office",
+      startedAt: 0,
+    });
+
+    const spot = SPOTS.writing?.at ?? PLACES.office;
+    const settled = stage(writing, 5 * MINUTES);
+    const towards = Math.atan2(DESK_AT.y - spot.y, DESK_AT.x - spot.x);
+
+    expect(stage(writing, 1000).stance).toBe("walking");
+    expect(settled).toMatchObject({ at: spot, kind: "writing" });
+    expect(settled.heading).toBeCloseTo(towards);
+    expect(isIn(PORCH, settled.at)).toBeTruthy();
+    expect(stage(writing, 10 * MINUTES - 1000).stance).toBe("walking");
+  });
+
+  it("stays at the counter and on the stool when it rains, as both are under the porch", () => {
+    const moved = (["sort", "writing"] as const).filter((kind) => {
+      const doing = creatureDoing({
+        endsAt: 8 * MINUTES,
+        kind,
+        placeId: "office",
+        startedAt: 0,
+      });
+
+      return (
+        stage(doing, 4 * MINUTES, true).at !== SPOTS[kind]?.at ||
+        stage(doing, 4 * MINUTES, true).stance !== "standing"
+      );
+    });
+
+    expect(moved).toStrictEqual([]);
+  });
+
+  it("comes in under the porch from the track when it rains, and sits by the door", () => {
+    const idling = creatureDoing({
+      endsAt: null,
+      kind: "idle",
+      placeId: "office",
+      startedAt: 0,
+    });
+
+    const wet = stage(idling, 5 * MINUTES, true);
+
+    expect(stage(idling, 5 * MINUTES).at).toStrictEqual(PLACES.office);
+    expect(wet).toMatchObject({ at: SEATS.office.at, stance: "sat" });
+    expect(isIn(PORCH, wet.at)).toBeTruthy();
   });
 
   it("curls up on the bed to sleep", () => {
@@ -479,7 +582,16 @@ describe("staging Pikku off the track", () => {
       expect(inlandOf(at)).toBeGreaterThan(6);
       expect(isIn(SHED, at)).toBeFalsy();
       expect(isIn(CAFE, at)).toBeFalsy();
+      expect(isIn(OFFICE_FLOOR, at)).toBeFalsy();
     }
+  });
+
+  it("goes over the track and down the bank on a wander at the Post Office, to look at the sea", () => {
+    const { at, facing } = WANDERS.office;
+
+    expect(at.y).toBeGreaterThan(PLACES.office.y + 10);
+    expect(facing.y).toBeGreaterThan(at.y);
+    expect(inlandOf(at)).toBeLessThan(inlandOf(PLACES.office));
   });
 });
 
@@ -569,6 +681,17 @@ describe("the spots Pikku steps over to", () => {
       .map(([kind]) => kind);
 
     expect(inside).toStrictEqual([]);
+  });
+
+  it("put Pikku under the Post Office's porch to sort and to write, and nowhere inside its walls", () => {
+    const underPorch = Object.entries(SPOTS)
+      .filter(([, spot]) => isIn(OFFICE_FLOOR, spot.at))
+      .map(([kind, spot]) => [kind, isIn(PORCH, spot.at)]);
+
+    expect(underPorch).toStrictEqual([
+      ["sort", true],
+      ["writing", true],
+    ]);
   });
 
   it("put Pikku just inside the open front of the Shed to make things", () => {

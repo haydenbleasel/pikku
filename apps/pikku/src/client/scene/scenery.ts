@@ -11,6 +11,7 @@ import type { Vec } from "./kit.ts";
 import { tendPatch } from "./leafy-patch.ts";
 import { tendOrchard } from "./orchard.ts";
 import { fillIn, plant } from "./planting.ts";
+import { buildPostOffice } from "./post-office.ts";
 import { layRockPools } from "./rock-pools.ts";
 import { raiseShelter } from "./shelter.ts";
 import { layStone } from "./shoreline.ts";
@@ -52,6 +53,7 @@ export const buildScenery = (ground: Ground, year: Year): Scenery => {
   buildJetty(site);
   buildWorkshop(site);
   buildCafe(site);
+  buildPostOffice(site);
   furnish(site);
   raiseShelter(site);
   setOut(site);

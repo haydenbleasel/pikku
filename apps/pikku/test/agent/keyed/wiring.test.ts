@@ -250,7 +250,7 @@ describe("the mind of a world with a key", () => {
   });
 });
 
-/** A mind that stays at home, where the letterbox is. */
+/** A mind that walks to the Post Office, where the letterbox is, and stays. */
 const homebody = (observation: Observation): Action =>
   observation.place === LETTERBOX_PLACE
     ? { minutes: 1, type: "wait" }
@@ -286,11 +286,16 @@ const keeping = (): Answer => ({
 
 const JPEG_URL = /^data:image\/jpeg;base64,/u;
 
-/** Has Pikku wake at home and look at the first thing in the letterbox. */
+/**
+ * Has Pikku wake, walk to the Post Office and look at the first thing in
+ * the letterbox.
+ */
 const openPost = async (agent: CreatureAgent): Promise<boolean> => {
   const morning = nextDayAt(Date.now());
   await agent.beatAt(morning);
-  const started = agent.startJudging(morning + MINUTE);
+  const there = morning + WALK_MS;
+  await agent.beatAt(there);
+  const started = agent.startJudging(there + MINUTE);
   await agent.whenJudged();
 
   return started;

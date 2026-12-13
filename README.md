@@ -21,7 +21,7 @@ Then open `https://pikku.localhost`. [portless](https://portless.sh) gives the s
 
 ## How it works
 
-- **A world.** A small, deterministic simulation with eight places, five needs, weather, a moon, a tide, a slow year and a clock. A day for Pikku is a real day.
+- **A world.** A small, deterministic simulation with nine places, five needs, weather, a moon, a tide, a slow year and a clock. A day for Pikku is a real day.
 - **A mind.** A language model that is shown the world every so often and picks one thing to do. Nothing Pikku says is written in advance, and a turn with nothing to say is silent.
 - **A memory.** A diary of what Pikku thought, and a small store of what Pikku kept from it, chosen while Pikku sleeps.
 - **Three ways out of its own head.** Pikku can look one thing up on the web, make one thing a day at a workbench, and find what visitors have left. Each is done by a separate session, and only a few short, checked lines come back.

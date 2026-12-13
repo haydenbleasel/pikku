@@ -13,7 +13,13 @@ import {
 } from "./island.ts";
 import { add, createForm } from "./kit.ts";
 import type { Vec } from "./kit.ts";
-import { SHED, CAFE, offStands, outsideHaunts } from "./layout.ts";
+import {
+  OFFICE_FLOOR,
+  SHED,
+  CAFE,
+  offStands,
+  outsideHaunts,
+} from "./layout.ts";
 import { TAU } from "./maths.ts";
 import { lushAt, wetAt } from "./meadow.ts";
 import { pave } from "./paving.ts";
@@ -211,7 +217,8 @@ const isClear = (point: Point): boolean =>
   reachIn(PATCH, point) > 1.3 &&
   reachIn(BED, point) > 1.6 &&
   Math.hypot(point.x - SHED.at.x, point.y - SHED.at.y) > 34 &&
-  Math.hypot(point.x - CAFE.at.x, point.y - CAFE.at.y) > 40;
+  Math.hypot(point.x - CAFE.at.x, point.y - CAFE.at.y) > 40 &&
+  Math.hypot(point.x - OFFICE_FLOOR.at.x, point.y - OFFICE_FLOOR.at.y) > 34;
 
 /**
  * A boulder with a few smaller stones lying by it. Moss takes to the tops

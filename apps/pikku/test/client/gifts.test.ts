@@ -3,6 +3,7 @@ import { describe, expect, it } from "bun:test";
 import { fitWithin } from "../../src/client/gifts/shrink.ts";
 import {
   REFUSALS,
+  describeArrival,
   describeKept,
   describeLeft,
   describeOwn,
@@ -28,6 +29,21 @@ const own = (fields: Partial<OwnGift>): OwnGift => ({
 
 describe("what a visitor is told about their own gift", () => {
   it("says it went into the letterbox until Pikku has looked at it", () => {
+    expect(describeOwn(own({ place: "office" }))).toBe(
+      "It went into the letterbox at the Post Office. Pikku has not looked at it yet."
+    );
+  });
+
+  it("says where it is, and that Pikku looks in when next there and awake", () => {
+    expect(describeArrival(own({ kind: "picture", place: "office" }))).toBe(
+      "Your picture is in the letterbox at the Post Office. Pikku looks in when Pikku is next there and awake."
+    );
+    expect(describeArrival(own({ place: null }))).toBe(
+      "Your note is in the letterbox at the island. Pikku looks in when Pikku is next there and awake."
+    );
+  });
+
+  it("goes on naming the place an older gift was left at", () => {
     expect(describeOwn(own({ place: "hollow" }))).toBe(
       "It went into the letterbox at the Hollow. Pikku has not looked at it yet."
     );
@@ -97,9 +113,27 @@ describe("what anyone is told about the gifts", () => {
 
   it("puts the letterbox and what Pikku kept at a place into words", () => {
     expect(describeLetterbox(2)).toBe(
-      "The letterbox at the Hollow: 2 waiting for Pikku to look in"
+      "The letterbox at the Post Office: 2 gifts waiting for Pikku to look in"
     );
     expect(describeMarks("the Cove", 1)).toBe("the Cove: 1 that Pikku kept");
+  });
+
+  it("counts another creature's letters in the letterbox apart from the gifts", () => {
+    expect(
+      [
+        [1, 0],
+        [0, 1],
+        [0, 3],
+        [2, 1],
+        [0, 0],
+      ].map(([gifts, letters]) => describeLetterbox(gifts ?? 0, letters))
+    ).toStrictEqual([
+      "The letterbox at the Post Office: 1 gift waiting for Pikku to look in",
+      "The letterbox at the Post Office: 1 letter waiting for Pikku to look in",
+      "The letterbox at the Post Office: 3 letters waiting for Pikku to look in",
+      "The letterbox at the Post Office: 2 gifts and 1 letter waiting for Pikku to look in",
+      "The letterbox at the Post Office: nothing waiting for Pikku to look in",
+    ]);
   });
 
   it("says what is in the letterbox, then what Pikku kept at each place", () => {
@@ -110,13 +144,28 @@ describe("what anyone is told about the gifts", () => {
         mark("kept", "c"),
       ])
     ).toStrictEqual([
-      "The letterbox at the Hollow: 2 waiting for Pikku to look in",
+      "The letterbox at the Post Office: 2 gifts waiting for Pikku to look in",
       "the Cove: 1 that Pikku kept",
     ]);
     expect(describeGifts([mark("kept", "c")])).toStrictEqual([
       "the Cove: 1 that Pikku kept",
     ]);
     expect(describeGifts([])).toStrictEqual([]);
+  });
+
+  it("says a letter is in the letterbox where no visitor has left a thing", () => {
+    expect(describeGifts([], 2)).toStrictEqual([
+      "The letterbox at the Post Office: 2 letters waiting for Pikku to look in",
+    ]);
+    expect(
+      describeGifts([mark("waiting", "a"), mark("kept", "c")], 1)
+    ).toStrictEqual([
+      "The letterbox at the Post Office: 1 gift and 1 letter waiting for Pikku to look in",
+      "the Cove: 1 that Pikku kept",
+    ]);
+    expect(describeGifts([mark("kept", "c")], 0)).toStrictEqual([
+      "the Cove: 1 that Pikku kept",
+    ]);
   });
 });
 

@@ -152,8 +152,8 @@ const left = (state: GiftOnMap["state"], id: string): GiftOnMap => ({
 });
 
 describe("the letterbox", () => {
-  it("stands where Pikku sleeps", () => {
-    expect(LETTERBOX_PLACE).toBe("hollow");
+  it("stands out the front of the Post Office", () => {
+    expect(LETTERBOX_PLACE).toBe("office");
   });
 
   it("is emptied by a Pikku that is beside it and awake", () => {
@@ -169,7 +169,7 @@ describe("the letterbox", () => {
       elsewhere.filter((place) => atLetterbox(doing("idle", place)))
     ).toStrictEqual([]);
     expect(
-      atLetterbox({ ...doing("inspecting"), landmark: "wall" })
+      atLetterbox({ ...doing("inspecting"), landmark: "bench" })
     ).toBeFalsy();
   });
 

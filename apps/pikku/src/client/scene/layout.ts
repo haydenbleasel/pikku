@@ -30,6 +30,7 @@ const towards = (from: Point, to: Point): Point => {
 
 const SHED_AT: Point = { x: 733, y: 258 };
 const CAFE_AT: Point = { x: 800, y: 398 };
+const OFFICE_AT: Point = { x: 548, y: 559 };
 
 /** The workshop at the Shed, open at the front, which looks at the place. */
 export const SHED: Building = {
@@ -45,6 +46,18 @@ export const CAFE: Building = {
   depth: 25,
   front: towards(CAFE_AT, PLACES.cafe),
   width: 38,
+};
+
+/**
+ * The Post Office: a little plastered house on the inland side of the track
+ * along the south shore. Its front looks at the place, and over the track
+ * to the sea.
+ */
+export const OFFICE: Building = {
+  at: OFFICE_AT,
+  depth: 18,
+  front: towards(OFFICE_AT, PLACES.office),
+  width: 26,
 };
 
 /**
@@ -173,6 +186,136 @@ const reaching = (
   width: right - left,
 });
 
+/** How far out from the Post Office's front wall its porch comes. */
+export const PORCH_DEPTH = 12;
+
+/** The Post Office's front wall, as how far forward of its middle it is. */
+const OFFICE_FRONT = OFFICE.depth / 2;
+
+/**
+ * The porch along the front of the Post Office, as the ground it covers: a
+ * tiled roof on posts, as wide as the building.
+ */
+export const PORCH: Building = reaching(
+  OFFICE,
+  [OFFICE_FRONT, OFFICE_FRONT + PORCH_DEPTH],
+  [-OFFICE.width / 2, OFFICE.width / 2]
+);
+
+/**
+ * The Post Office's floor, as the ground it covers: the building and its
+ * porch together. It is a step up from the ground all round.
+ */
+export const OFFICE_FLOOR: Building = reaching(
+  OFFICE,
+  [-OFFICE_FRONT, OFFICE_FRONT + PORCH_DEPTH],
+  [-OFFICE.width / 2, OFFICE.width / 2]
+);
+
+/**
+ * How far in from the porch's front corners the two posts that carry its
+ * roof stand, in map units. There is none between them: nothing stands in
+ * front of Pikku under the porch.
+ */
+export const PORCH_POST_INSET = 0.6;
+
+/** The two posts of the Post Office's porch, one at each front corner. */
+export const PORCH_POSTS: readonly Point[] = [-1, 1].map((side) =>
+  fromBuilding(
+    OFFICE,
+    OFFICE_FRONT + PORCH_DEPTH - PORCH_POST_INSET,
+    side * (OFFICE.width / 2 - PORCH_POST_INSET)
+  )
+);
+
+/**
+ * How far in front of the counter's edge Pikku stands to sort the post, in
+ * map units: Pikku's nose, which is 0.93 m ahead of its feet, comes up to
+ * the edge and no further.
+ */
+const AT_COUNTER = 4.75;
+
+/**
+ * How far in front of the desk's edge Pikku sits to write, in map units:
+ * sat down, Pikku's nose is 0.63 m ahead of its feet, and over the page.
+ */
+const AT_DESK = 1.9;
+
+/**
+ * How far behind the spot Pikku sits at the middle of the stool is, in map
+ * units. Sat down, Pikku reaches 0.73 m back from that spot and 0.23 m
+ * forward of it, and it is the whole of Pikku that the stool is under.
+ */
+const STOOL_BACK = 1.25;
+
+/**
+ * What is under the Post Office's porch: how far across the front each
+ * thing is, and how far out from the wall it comes, in map units. The
+ * counter is in the hatch, the door is in the middle, and the desk stands
+ * against the wall at the other end with the stool before it. `out` is the
+ * outer edge of the counter and of the desk, and the middle of the stool.
+ */
+export const OFFICE_COUNTER = { across: 8.75, out: 2.25 } as const;
+export const OFFICE_DOOR = { across: 0 } as const;
+export const OFFICE_DESK = { across: -9.75, out: 2.75 } as const;
+
+export const OFFICE_STOOL = {
+  across: OFFICE_DESK.across,
+  out: OFFICE_DESK.out + AT_DESK + STOOL_BACK,
+} as const;
+
+/** The counter in the Post Office's hatch, at the middle of its outer edge. */
+export const COUNTER_AT: Point = fromBuilding(
+  OFFICE,
+  OFFICE_FRONT + OFFICE_COUNTER.out,
+  OFFICE_COUNTER.across
+);
+
+/** The writing desk under the Post Office's porch, at its middle. */
+export const DESK_AT: Point = fromBuilding(
+  OFFICE,
+  OFFICE_FRONT + OFFICE_DESK.out / 2,
+  OFFICE_DESK.across
+);
+
+/** The middle of the stool at the writing desk. */
+export const STOOL_AT: Point = fromBuilding(
+  OFFICE,
+  OFFICE_FRONT + OFFICE_STOOL.out,
+  OFFICE_STOOL.across
+);
+
+/**
+ * Where the letterbox stands: out the front of the Post Office, off the end
+ * of its porch and beside the track, and what it has its mouth towards,
+ * which is the place.
+ */
+export const LETTERBOX_AT: Stand = {
+  at: fromBuilding(OFFICE, OFFICE_FRONT + PORCH_DEPTH + 2, -17),
+  facing: PLACES.office,
+};
+
+/**
+ * The lamp on a post beside the track at the Post Office, off the other end
+ * of the porch from the letterbox.
+ */
+export const OFFICE_LAMP_AT: Point = fromBuilding(
+  OFFICE,
+  OFFICE_FRONT + PORCH_DEPTH + 2.5,
+  18
+);
+
+/**
+ * How far a point is from the nearest thing that stands out the front of
+ * the Post Office, off its floor: the letterbox and the lamp on its post.
+ * What grows keeps back from them.
+ */
+export const clearOfOfficeFront = (point: Point): number =>
+  Math.min(
+    Math.hypot(point.x - LETTERBOX_AT.at.x, point.y - LETTERBOX_AT.at.y),
+    Math.hypot(point.x - OFFICE_LAMP_AT.x, point.y - OFFICE_LAMP_AT.y)
+  );
+
 /**
  * The tarp pitched over Pikku's bed in the Hollow, as the ground it covers.
  * Its high side, the front, looks south, and it reaches further that way
@@ -207,14 +350,17 @@ const shadeOf = (middle: Point, reach: number): Building => ({
 
 /**
  * Everything with a roof over it, as the ground it covers: the Shed, the
- * Cafe, the awning over the Cafe's counter, the lean-to at its side, each
- * cover and the two parasols. The rain stays off what is under them.
+ * Cafe, the awning over the Cafe's counter, the lean-to at its side, the
+ * Post Office and its porch, each cover and the two parasols. The rain
+ * stays off what is under them.
  */
 export const ROOFS: readonly Building[] = [
   SHED,
   CAFE,
   reaching(CAFE, [CAFE.depth / 2, CAFE.depth / 2 + 6.5], [-18, -2]),
   reaching(CAFE, [-4.5, 10.5], [CAFE.width / 2, CAFE.width / 2 + 16.5]),
+  OFFICE,
+  PORCH,
   ...COVERS,
   shadeOf(CAFE_TABLE_AT, CAFE_SHADE),
   shadeOf(fromParasol(0.85), PARASOL_SHADE),
@@ -288,7 +434,25 @@ export const SPOTS: Readonly<Partial<Record<ActivityKind, Stand>>> = {
   nap: BED_SPOT,
   paddle: { at: { x: 300, y: 590 }, facing: { x: 300, y: 700 } },
   sleeping: BED_SPOT,
+  // Under the porch, in front of the hatch, with the counter before Pikku.
+  sort: {
+    at: fromBuilding(
+      OFFICE,
+      OFFICE_FRONT + OFFICE_COUNTER.out + AT_COUNTER,
+      OFFICE_COUNTER.across
+    ),
+    facing: COUNTER_AT,
+  },
   tinker: SHED_SPOT,
+  // On the stool under the porch, with the desk before Pikku.
+  writing: {
+    at: fromBuilding(
+      OFFICE,
+      OFFICE_FRONT + OFFICE_DESK.out + AT_DESK,
+      OFFICE_DESK.across
+    ),
+    facing: DESK_AT,
+  },
 };
 
 /**
@@ -301,6 +465,8 @@ export const OUTLOOK: Readonly<Record<PlaceId, Point>> = {
   jetty: { x: 800, y: 647 },
   lookout: FLAG_AT,
   cafe: CAFE_AT,
+  // The letterbox out the front, with the Post Office behind it.
+  office: LETTERBOX_AT.at,
   patch: PATCH,
   shed: SHED_AT,
   soak: POOL,
@@ -316,7 +482,7 @@ export interface Seat extends Stand {
 const AT_TABLE = 4.75;
 
 /**
- * Where Pikku sits down at each place with nothing in particular to do. Five
+ * Where Pikku sits down at each place with nothing in particular to do. Six
  * of them have something overhead, and the other three are out in the open.
  */
 export const SEATS: Readonly<Record<PlaceId, Seat>> = {
@@ -346,6 +512,14 @@ export const SEATS: Readonly<Record<PlaceId, Seat>> = {
     at: fromBuilding(SHELTER, 2.75, 0),
     covered: true,
     facing: fromBuilding(SHELTER, 60, 0),
+  },
+  // Under the porch, in front of the door, looking along it to the end the
+  // letterbox is at. Pikku is side-on to the track, so the camera looks in
+  // from over it, between the two posts.
+  office: {
+    at: fromBuilding(OFFICE, OFFICE_FRONT + 7, OFFICE_DOOR.across + 1),
+    covered: true,
+    facing: fromBuilding(OFFICE, OFFICE_FRONT + 7, -60),
   },
   // By the fire.
   patch: { at: { x: 390, y: 201 }, covered: false, facing: HEARTH_AT },
@@ -575,7 +749,8 @@ const partWay = (from: Point, to: Point, share: number): Point => ({
 /**
  * Where a wander that goes nowhere in particular takes Pikku from each
  * place: part of the way towards its landmark for most, and to the washing
- * line, the stacked barrels and the stores on the shore for the rest.
+ * line, the stacked barrels, the stores on the shore and the bank above the
+ * sea for the rest.
  */
 export const WANDERS: Readonly<Record<PlaceId, Stand>> = {
   cafe: {
@@ -594,6 +769,8 @@ export const WANDERS: Readonly<Record<PlaceId, Stand>> = {
   jetty: { at: { x: 846, y: 571 }, facing: onJetty(-9, 16) },
   // Along the top of the hill, on the side of the flag away from the shelter.
   lookout: { at: { x: 600, y: 98 }, facing: LANDMARKS.cairn },
+  // Over the track and down the bank, to look at the sea.
+  office: { at: { x: 540, y: 610 }, facing: { x: 540, y: 700 } },
   patch: {
     at: partWay(PLACES.patch, LANDMARKS.orchard, TURNS_BACK),
     facing: LANDMARKS.orchard,
@@ -625,15 +802,6 @@ export const offStands = (point: Point): number => {
   return least;
 };
 
-/**
- * Where the letterbox stands: beside the paving at the Hollow, a few steps
- * from the bed, and what it has its mouth towards, which is the camp.
- */
-export const LETTERBOX_AT: Stand = {
-  at: { x: PLACES.hollow.x + 7, y: PLACES.hollow.y - 13 },
-  facing: { x: PLACES.hollow.x + 1, y: PLACES.hollow.y + 9 },
-};
-
 /** How far from a place the things visitors leave there lie, on the map. */
 const GIFT_STEP: Point = { x: 9, y: -9 };
 
@@ -650,6 +818,8 @@ export const GIFTS_AT: Readonly<Record<PlaceId, Point>> = {
     x: PLACES.cafe.x + GIFT_STEP.x,
     y: PLACES.cafe.y + GIFT_STEP.y,
   },
+  // Against the end of the Post Office, round the corner from the letterbox.
+  office: fromBuilding(OFFICE, 5, -OFFICE.width / 2 - 6),
   patch: { x: PLACES.patch.x + GIFT_STEP.x, y: PLACES.patch.y + GIFT_STEP.y },
   shed: { x: PLACES.shed.x + 2, y: PLACES.shed.y + 11 },
   soak: { x: PLACES.soak.x + GIFT_STEP.x, y: PLACES.soak.y + GIFT_STEP.y },

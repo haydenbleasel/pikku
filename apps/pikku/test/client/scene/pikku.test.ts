@@ -355,6 +355,28 @@ describe("how Pikku holds itself awake", () => {
     expect(writing[0]?.lean).toBeLessThan(0);
   });
 
+  it("holds its head a little down over the counter to sort the post, and goes from one pile to the next", () => {
+    const sorting = through("sort", "standing", MINUTE);
+    const nods = sorting.map((held) => held.headPitch);
+    const turns = sorting.map((held) => held.headYaw);
+    const still = nods.filter((nod) => nod === most(nods));
+
+    // Not so low as to what it is eating, and a dip to nose a letter across.
+    expect(most(nods)).toBeCloseTo(-0.2);
+    expect(least(nods)).toBeCloseTo(-0.28);
+    expect(still.length).toBeGreaterThan(nods.length / 2);
+    expect(most(turns)).toBeGreaterThan(0.3);
+    expect(least(turns)).toBeLessThan(-0.3);
+  });
+
+  it("stands on all four feet at the counter, neither lifted nor leaning", () => {
+    const sorting = through("sort", "standing", MINUTE);
+
+    expect(most(sorting.map((held) => Math.abs(held.lift)))).toBe(0);
+    expect(most(sorting.map((held) => Math.abs(held.lean)))).toBe(0);
+    expect(most(sorting.map((held) => Math.abs(held.hindLeft)))).toBe(0);
+  });
+
   it("keeps its nose down and looks about on a wander, as it does looking a thing over", () => {
     const wandering = through("wandering", "standing", MINUTE);
     const inspecting = through("inspecting", "standing", MINUTE);
@@ -426,9 +448,9 @@ describe("how Pikku holds itself awake", () => {
 });
 
 describe("how Pikku sits", () => {
-  const SITTING = ["watching", "thinking", "waiting"] as const;
+  const SITTING = ["watching", "thinking", "waiting", "writing"] as const;
 
-  it("goes down on its haunches to watch, to think and to wait", () => {
+  it("goes down on its haunches to watch, to think, to wait and to write a letter", () => {
     const sat = SITTING.map((kind) => holding(kind, "standing", 3));
 
     // Rump down and chest up, with the hind legs folded forward under it.
@@ -455,6 +477,31 @@ describe("how Pikku sits", () => {
     expect(most(waiting.map((held) => held.headPitch))).toBeLessThan(
       least(watching.map((held) => held.headPitch))
     );
+  });
+
+  it("bends its head to the page to write, lower than to wait, and follows each line along", () => {
+    const writing = through("writing", "standing", MINUTE);
+    const waiting = holding("waiting", "standing", 3);
+    const nods = writing.map((held) => held.headPitch);
+    const turns = writing.map((held) => held.headYaw);
+
+    expect(most(nods)).toBeLessThan(waiting.headPitch - 0.15);
+    expect(least(nods)).toBeGreaterThan(waiting.headPitch - 0.3);
+    expect(most(turns)).toBeGreaterThan(0.1);
+    expect(least(turns)).toBeLessThan(-0.1);
+    expect(writing[0]?.lift).toBe(waiting.lift);
+  });
+
+  it("stops to think of the next line now and then, with its head to one side", () => {
+    const tilts = through("writing", "standing", MINUTE).map(
+      (held) => held.headTilt
+    );
+
+    const level = tilts.filter((tilt) => tilt === 0);
+
+    expect(most(tilts)).toBeCloseTo(0.14);
+    expect(least(tilts)).toBe(0);
+    expect(level.length).toBeGreaterThan(tilts.length / 2);
   });
 
   it("does sat down what it would do standing, with the same turn of the head", () => {

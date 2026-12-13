@@ -33,7 +33,7 @@ export const NOTHING_OWN = {
 export const describeArrival = ({ kind, place }: OwnGift): string => {
   const where = place === null ? "the island" : PLACES[place].name;
 
-  return `Your ${kind} is in the letterbox at ${where}. Pikku looks in when Pikku is next home and awake.`;
+  return `Your ${kind} is in the letterbox at ${where}. Pikku looks in when Pikku is next there and awake.`;
 };
 
 const FATES: Readonly<Record<GiftFate, string>> = {

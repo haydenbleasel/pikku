@@ -1,3 +1,5 @@
+import { generateKeyPairSync } from "node:crypto";
+
 import { cloudflareTest } from "@cloudflare/vitest-plugin";
 import { defineConfig } from "vitest/config";
 
@@ -12,12 +14,22 @@ const refuse = (request: { url: string }): Response =>
 
 // The clock is pinned to real time, whatever a local .dev.vars has set, and
 // the admin secret is one made up for the tests. So is the name Pikku is to
-// have on X.
+// have on X, and so are the post office Pikku writes through and the domain
+// Pikku is on its roster as: neither is anywhere.
 const BINDINGS = {
   ADMIN_SECRET: "a-secret-only-the-tests-know",
   CLOCK_SCALE: "1",
+  MAIL_DOMAIN: "pikku.example",
+  MAIL_OFFICE: "https://mail.example",
   X_HANDLE: "pikku_world",
 };
+
+// A key for Pikku's letters, made afresh for each run of the tests and
+// written down as `make-key` writes the private half of one. It is on no
+// post office's roster.
+const MAIL_KEY = generateKeyPairSync("ed25519")
+  .privateKey.export({ format: "der", type: "pkcs8" })
+  .toString("base64url");
 
 // The mind is pinned to the stand-in and there is no key, whatever a local
 // .dev.vars has set, so that no test can spend money.
@@ -27,7 +39,12 @@ const BINDINGS = {
 // up, and what it shows X for a secret is not one. A world that signs in is
 // given a pretend X to talk to (`test/fake-x-api.ts`), and one that is given
 // none is refused the network like anything else.
+//
+// It has a key for the post as well, so that collecting letters and writing
+// them are tested, against a pretend post office (`test/fake-post-office.ts`)
+// whose roster is given the public half of it.
 const STAND_IN = {
+  MAIL_KEY,
   MIND_MODEL: "none",
   OPENAI_API_KEY: "",
   X_CLIENT_ID: "pikkus-app",
@@ -42,6 +59,9 @@ const STAND_IN = {
 // so that a test can tell which was asked.
 const KEYED = {
   JUDGE_MODEL: "gpt-6.2-sol",
+  // What this lot has for a key to the post is not one, as a key that was
+  // pasted wrongly is not: such a Pikku has no post, and says why.
+  MAIL_KEY: "not-a-key-the-tests-made-it-up",
   MAKER_MODEL: "gpt-6-sol",
   MIND_MODEL: "gpt-6-luna",
   OPENAI_API_KEY: "not-a-key-the-tests-made-it-up",

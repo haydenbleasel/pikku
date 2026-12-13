@@ -317,15 +317,33 @@ describe("the island with Pikku on it", () => {
     await visit({
       ...world,
       gifts: [
-        { id: "a", kind: "note", place: "hollow", state: "waiting" },
-        { id: "b", kind: "picture", place: "hollow", state: "waiting" },
-        { id: "c", kind: "note", place: "hollow", state: "kept" },
+        { id: "a", kind: "note", place: "office", state: "waiting" },
+        { id: "b", kind: "picture", place: "office", state: "waiting" },
+        { id: "c", kind: "note", place: "office", state: "kept" },
       ],
     });
 
     expect(
       seek(`${MENU} a[aria-label="Gifts, 2 in the letterbox"]`)
     ).not.toBeNull();
+  });
+
+  it("leaves another creature's letters out of that count, as they are no gifts", async () => {
+    await visit({
+      ...world,
+      gifts: [{ id: "a", kind: "note", place: "office", state: "waiting" }],
+      letters: 3,
+    });
+
+    expect(
+      seek(`${MENU} a[aria-label="Gifts, 1 in the letterbox"]`)
+    ).not.toBeNull();
+  });
+
+  it("has no count on the way to the gifts where only letters are waiting", async () => {
+    await visit({ ...world, gifts: [], letters: 2 });
+
+    expect(seek(`${MENU} a[aria-label="Gifts"]`)).not.toBeNull();
   });
 
   it("has no count on the way to the gifts for a world from before there were any", async () => {

@@ -16,6 +16,8 @@ const KINDS = [
   "gift",
   "mention",
   "posted",
+  "letter",
+  "mailed",
   "happened",
   "thought",
   "slept",
@@ -46,8 +48,16 @@ describe("the two parts of a day in the diary", () => {
       "read",
       "made",
       "posted",
+      "mailed",
       "thought",
     ]);
+  });
+
+  it("has a letter Pikku posted among the thoughts, and not one that came for Pikku", () => {
+    expect(kindsIn("thoughts")).toContain("mailed");
+    expect(kindsIn("thoughts")).not.toContain("letter");
+    expect(kindsIn("events")).toContain("letter");
+    expect(kindsIn("events")).toContain("mailed");
   });
 
   it("has everything that happened as an event, and no thought", () => {

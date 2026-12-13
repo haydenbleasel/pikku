@@ -17,13 +17,20 @@ import {
   toMap,
 } from "../../../src/client/scene/island.ts";
 import {
+  OFFICE,
+  OFFICE_FLOOR,
   PARASOL,
+  SEATS,
   SHELTER,
+  SPOTS,
+  STOOL_AT,
   TOWEL_AT,
   fromBuilding,
 } from "../../../src/client/scene/layout.ts";
 import { TAU } from "../../../src/client/scene/maths.ts";
+import { STOOL_HEIGHT } from "../../../src/client/scene/stool.ts";
 import { PLACES, PLACE_IDS, TRACK_LINES } from "../../../src/world/map.ts";
+import type { Point } from "../../../src/world/map.ts";
 
 /** A track is never steeper than this, as rise over run. */
 const STEEPEST_TRACK = 0.4;
@@ -32,6 +39,13 @@ const STEEPEST_TRACK = 0.4;
 const DRY = 0.4;
 
 const ground = createGround();
+
+/** How high Pikku stands at a point on the map. */
+const stoodAt = (point: Point): number => {
+  const { x, z } = toGround(point);
+
+  return ground.standingAt(x, z);
+};
 
 describe("the lie of the land", () => {
   it("puts the map's middle at the middle of the ground", () => {
@@ -207,6 +221,62 @@ describe("the ground as it is drawn", () => {
     expect(step).toBeGreaterThan(ground.heightAt(near.x, near.z) + 0.1);
     expect(step).toBeLessThan(floor - 0.1);
     expect(ground.standingAt(further.x, further.z)).toBeLessThan(step);
+  });
+
+  it("is levelled for the Post Office, with a floor a small step up that no ground comes through", () => {
+    const corners = [-1, 1].flatMap((end) =>
+      [-1, 1].map((side) =>
+        toGround(
+          fromBuilding(
+            OFFICE_FLOOR,
+            (end * OFFICE_FLOOR.depth) / 2,
+            (side * OFFICE_FLOOR.width) / 2
+          )
+        )
+      )
+    );
+
+    const under = corners.map(({ x, z }) => ground.heightAt(x, z));
+    const stood = corners.map(({ x, z }) => ground.standingAt(x, z));
+    const middle = toGround(OFFICE.at);
+    const floor = ground.standingAt(middle.x, middle.z);
+
+    expect(Math.max(...under) - Math.min(...under)).toBeLessThan(0.02);
+    expect(stood).toStrictEqual(stood.map(() => floor));
+    // Higher than a paving stone is thick, and lower than Pikku's knee.
+    expect(floor - Math.max(...under)).toBeGreaterThan(0.06);
+    expect(floor - Math.min(...under)).toBeLessThan(0.12);
+  });
+
+  it("has Pikku step up onto the Post Office's floor from the ground in front of its porch", () => {
+    const front = OFFICE_FLOOR.depth / 2;
+    const inside = toGround(fromBuilding(OFFICE_FLOOR, front - 2, 0));
+    const near = toGround(fromBuilding(OFFICE_FLOOR, front + 1, 0));
+    const beyond = toGround(fromBuilding(OFFICE_FLOOR, front + 3, 0));
+    const floor = ground.standingAt(inside.x, inside.z);
+    const step = ground.standingAt(near.x, near.z);
+
+    expect(step).toBeGreaterThan(ground.heightAt(near.x, near.z));
+    expect(step).toBeLessThan(floor);
+    expect(ground.standingAt(beyond.x, beyond.z)).toBe(
+      ground.heightAt(beyond.x, beyond.z)
+    );
+  });
+
+  it("sits Pikku on the stool at the Post Office's desk, level, and on the floor everywhere else under the porch", () => {
+    const floor = stoodAt(OFFICE.at);
+    const writing = SPOTS.writing ?? { at: STOOL_AT, facing: STOOL_AT };
+    // As far ahead of Pikku and behind as the ground is felt for its lean.
+    const felt = 0.4 / METRES_PER_UNIT;
+
+    const along = [-felt, 0, felt].map((step) =>
+      stoodAt({ x: writing.at.x, y: writing.at.y + step })
+    );
+
+    expect(stoodAt(STOOL_AT) - floor).toBeCloseTo(STOOL_HEIGHT);
+    expect(along).toStrictEqual(along.map(() => stoodAt(STOOL_AT)));
+    expect(stoodAt(SPOTS.sort?.at ?? STOOL_AT)).toBe(floor);
+    expect(stoodAt(SEATS.office.at)).toBe(floor);
   });
 
   it("is level under the towel at the Cove, though the sand about it slopes to the sea", () => {

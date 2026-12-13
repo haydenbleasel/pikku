@@ -55,6 +55,8 @@ interface TurnOptions {
   news?: WorldEvent[];
   /** What there is to do on X, for a Pikku with a name there. */
   x?: Observation["x"];
+  /** What there is to do by post, for a Pikku with someone to write to. */
+  mail?: Observation["mail"];
   heartbeat?: number;
   signal?: AbortSignal;
   result?: ActionResult;
@@ -76,10 +78,11 @@ const setUp = (
   let state = stored;
   let traits: string[] = [];
   let name: string | null = null;
+  let mail = false;
   const lines: string[] = [];
 
   const mind = createSessionMind({
-    abilities: () => ({ x: name }),
+    abilities: () => ({ mail, x: name }),
     client: api.client,
     effort: "low",
     growth: () => ({ skills: [], traits }),
@@ -112,6 +115,7 @@ const setUp = (
         found: options.found ?? [],
         known: options.known ?? [],
         lasting: options.lasting ?? [],
+        mail: options.mail ?? null,
         wonders: options.wonders ?? [],
         x: options.x ?? null,
       },
@@ -140,10 +144,16 @@ const setUp = (
     name = handle;
   };
 
+  /** Gives Pikku someone to write to, as a post office's roster does. */
+  const befriend = (): void => {
+    mail = true;
+  };
+
   return {
     alter,
     api,
     become,
+    befriend,
     calls,
     lines,
     remembered: () => state,
@@ -596,6 +606,41 @@ describe("starting a new session", () => {
     );
     expect(api.messages[1]).not.toContain("mainland");
     expect(api.messages[1]).toContain("Not yet answered there (reply): @sam");
+  });
+
+  it("does so when there comes to be someone to write to, with the letter in its instructions and its answers", async () => {
+    const { api, befriend, turn } = setUp();
+    await turn();
+    befriend();
+    await turn();
+    const [first, second] = api.created.values();
+
+    const offered = (agent: typeof first) =>
+      JSON.stringify(agent?.agent?.text?.format ?? null);
+
+    expect(api.created.size).toBe(2);
+    expect(first?.agent?.instructions).not.toContain("- write: ");
+    expect(offered(first)).not.toContain('"write"');
+    expect(second?.agent?.instructions).toContain("- write: ");
+    expect(offered(second)).toContain('"write"');
+  });
+
+  it("reminds a new session of the letters Pikku has read and not answered", async () => {
+    const mail = {
+      creatures: ["Moss"],
+      lettersLeft: 10,
+      unanswered: [{ from: "Moss", text: "Is the sea cold where you are?" }],
+    };
+
+    const { api, turn } = setUp();
+    await turn({ mail });
+    await turn({ mail });
+
+    expect(api.messages[0]).toContain(
+      "Letters you have read, and not answered:\n- Moss wrote: “Is the sea cold where you are?”"
+    );
+    expect(api.messages[1]).not.toContain("sea cold");
+    expect(api.messages[1]).toContain("Read and not yet answered: Moss.");
   });
 
   it("reminds a new session of what Pikku remembers best", async () => {

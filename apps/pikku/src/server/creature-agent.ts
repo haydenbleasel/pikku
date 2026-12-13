@@ -1,9 +1,13 @@
+import type { Ask as AskOffice, Door, Letter, Listed } from "@pikku/mail/door";
+import { collectMail, postLetter, readCreatures } from "@pikku/mail/door";
+import { privateKeyFrom } from "@pikku/mail/tokens";
 import { Agent } from "agents";
 import type { Connection } from "agents";
 import OpenAI from "openai";
 
 import type { Action } from "../world/actions.ts";
 import { rouse } from "../world/actions.ts";
+import { WRITE_SECONDS } from "../world/activities.ts";
 import type {
   AdminGifts,
   AdminPage,
@@ -11,6 +15,7 @@ import type {
   GiftRemoval,
   HappeningAnswer,
   LookBack,
+  MailSeen,
   TestTold,
   XConnect,
   XOutcome,
@@ -49,6 +54,7 @@ import {
   tidyName,
   tidyNote,
 } from "../world/gifts.ts";
+import { LETTERS_PER_DAY } from "../world/letters.ts";
 import { MADE_RECALLED, MADE_TYPE } from "../world/made.ts";
 import type {
   BrainPage,
@@ -124,6 +130,33 @@ import {
   unshownPictures,
   untoldGifts,
 } from "./db/gifts.ts";
+import type { Arrived, Queued as QueuedLetter } from "./db/mail.ts";
+import {
+  abandonLooking,
+  abandonPosting,
+  beginLooking,
+  beginPosting,
+  endLooking,
+  endPosting,
+  forgetLetters,
+  lapseLetters,
+  lastWrittenTo,
+  lettersHeld,
+  lettersLookedAtFrom,
+  lettersLookedAtSince,
+  lettersTakenSince,
+  lettersWaiting,
+  lettersWrittenOn,
+  markLetterRead,
+  markPostedTold,
+  nextLetter,
+  nextLetterOut,
+  queueLetter,
+  takeLetter,
+  unansweredLetters,
+  untoldPosted,
+  waitingLetters,
+} from "./db/mail.ts";
 import type { MakeEnd } from "./db/makes.ts";
 import {
   beginMake,
@@ -150,6 +183,7 @@ import {
   findAction,
   loadClock,
   loadLoop,
+  loadMail,
   loadMemory,
   loadQuestions,
   loadMind,
@@ -164,6 +198,7 @@ import {
   recordAction,
   saveClock,
   saveLoop,
+  saveMail,
   saveMemory,
   saveQuestions,
   saveMind,
@@ -230,6 +265,27 @@ import type { Reader } from "./jobs/reader.ts";
 import { createReader, fitReading } from "./jobs/reader.ts";
 import type { Sleeper } from "./jobs/sleep.ts";
 import { composeDay, createSleeper, fitOnly } from "./jobs/sleep.ts";
+import type { Dropped as DroppedLetter, MailSettings } from "./mail.ts";
+import {
+  LETTERS_HELD,
+  LETTERS_KEPT_DAYS,
+  LETTERS_PER_WRITER,
+  LETTERS_READ_PER_DAY,
+  LETTER_ATTEMPTS,
+  LETTER_RETRY_MS,
+  LETTER_WAITS_MS,
+  MAIL_EVERY_MS,
+  findCreature,
+  isListed,
+  nameOf,
+  newsOfLetter,
+  newsOfPosted,
+  othersOn,
+  readMailSettings,
+  setOutLetter,
+  sift as siftLetter,
+  threadLink,
+} from "./mail.ts";
 import type { Making } from "./makes.ts";
 import { madeKey, madeView, newsOfMake } from "./makes.ts";
 import { remember, wonder } from "./memory/cue.ts";
@@ -261,6 +317,7 @@ import type { Observation } from "./mind/observation.ts";
 import { createSessionMind } from "./mind/session-mind.ts";
 import { createWanderer } from "./mind/wanderer.ts";
 import { cleanDrawing, cleanPicture } from "./pictures.ts";
+import { clip } from "./text.ts";
 import { markOf, newVisitorId, visitorOf } from "./visitors.ts";
 import type { Teller, Vitals } from "./watch.ts";
 import {
@@ -527,6 +584,20 @@ const isRefused = (cause: unknown): boolean =>
 /** What stands between the world and X: the real thing, unless a test says. */
 const askX: Ask = async (url, init) => await fetch(url, init);
 
+/** The most that is kept of a domain the post office names, in characters. */
+const DOMAIN_KEPT = 253;
+
+/** The most that is kept of the post office's reason for turning a letter away. */
+const WHY_KEPT = 80;
+
+/** What stands between the world and the post office: the same, unless a test says. */
+const askOffice: AskOffice = async (address, asked) =>
+  await fetch(address, asked);
+
+/** A few names as they are said in a sentence. */
+const namesIn = (names: readonly string[]): string =>
+  new Intl.ListFormat("en", { type: "disjunction" }).format(names);
+
 /**
  * Waits for work that was begun without being waited on, a heartbeat or one
  * of the jobs beside it, then makes room for the next of its kind.
@@ -614,6 +685,24 @@ export class CreatureAgent extends Agent<Env, ViewerState | null> {
   /** The renewal of the sign-in to X that is under way, if one is. */
   #renewing: Promise<string | null> | null = null;
 
+  /** How the post office is asked for things. Only tests swap it. */
+  #officeAsk: AskOffice = askOffice;
+
+  /**
+   * Pikku's key as it signs a letter, once it has been read from the text
+   * it is kept as. Null if that text is no key.
+   */
+  #mailKey: Promise<CryptoKey | null> | null = null;
+
+  /** The letter of Pikku's that is being posted, if one is. */
+  #mailing: Promise<void> | null = null;
+
+  /** The asking of the post office for Pikku's mail, if it is under way. */
+  #collecting: Promise<void> | null = null;
+
+  /** The letter to Pikku that is being looked at, if one is. */
+  #looking: Promise<void> | null = null;
+
   /** The real time of the last tick, if there has been one since a restart. */
   #tickedAt: number | null = null;
 
@@ -699,6 +788,10 @@ export class CreatureAgent extends Agent<Env, ViewerState | null> {
     // being looked at from there is looked at afresh.
     abandonPosts(this.#sql);
     abandonWeighing(this.#sql);
+    // The same goes for a letter on its way to the post office, and for
+    // one that was being looked at.
+    abandonPosting(this.#sql);
+    abandonLooking(this.#sql);
 
     if (loadWorld(this.#sql) === null) {
       const at = this.#now();
@@ -791,12 +884,17 @@ export class CreatureAgent extends Agent<Env, ViewerState | null> {
     this.tellMakes(at);
     this.tellPosts(at);
     this.tellMentions(at, real);
+    this.tellPosted(at);
+    this.tellLetters(at, real);
     this.startRead();
     this.startJudging(at);
     this.tendMake();
     this.startPost();
     this.checkMentions(real);
     this.startWeighing(real);
+    this.startMail(at);
+    this.checkMail(real);
+    this.startLooking(real);
     this.startSleep(at);
     this.startBeat(at);
   }
@@ -1549,6 +1647,10 @@ export class CreatureAgent extends Agent<Env, ViewerState | null> {
    * used up, and an answer has something to answer.
    */
   #barred(action: Action, at: number, day: number): string | null {
+    if (action.type === "write") {
+      return this.#unwritable(action, day);
+    }
+
     if (action.type !== "post" && action.type !== "reply") {
       return null;
     }
@@ -1591,6 +1693,564 @@ export class CreatureAgent extends Agent<Env, ViewerState | null> {
       replies: written.replies,
       trouble,
       waiting: waitingMentions(this.#sql).length,
+    };
+  }
+
+  /**
+   * The post office Pikku writes through, the domain Pikku is on its roster
+   * as and Pikku's key, if the settings for them are all given. Null means
+   * there is no post, and nothing here ever asks a post office for anything.
+   */
+  #mail(): MailSettings | null {
+    const office: string = this.env.MAIL_OFFICE;
+    const domain: string = this.env.MAIL_DOMAIN;
+
+    return readMailSettings(office, domain, this.env.MAIL_KEY);
+  }
+
+  /** Swaps how the post office is asked for things. Only tests do this. */
+  useMail(ask: AskOffice): void {
+    this.#officeAsk = ask;
+  }
+
+  /**
+   * What Pikku has to hand to use the post office. Null if the key Pikku
+   * was given is no key, which is noted as what is wrong.
+   */
+  async #door(mail: MailSettings): Promise<Door | null> {
+    this.#mailKey ??= privateKeyFrom(mail.key);
+    const key = await this.#mailKey;
+
+    if (key === null) {
+      this.#noteMail("The key in MAIL_KEY is not the private half of a key.");
+
+      return null;
+    }
+
+    return {
+      ask: this.#officeAsk,
+      domain: mail.domain,
+      key,
+      office: mail.office,
+    };
+  }
+
+  /** Notes what went wrong when the post office was asked for something. */
+  #noteMail(why: string): void {
+    saveMail(this.#sql, {
+      ...loadMail(this.#sql),
+      trouble: { at: Date.now(), why },
+    });
+    warn(`The post: ${why}`);
+  }
+
+  /**
+   * Who there is for Pikku to write to: the others on the roster of a post
+   * office that has Pikku on it too. Nobody, where there is no post.
+   */
+  #penFriends(): readonly Listed[] {
+    const mail = this.#mail();
+    const { creatures } = loadMail(this.#sql);
+
+    return mail !== null && isListed(creatures, mail.domain)
+      ? othersOn(creatures, mail.domain)
+      : [];
+  }
+
+  /**
+   * How many letters are in the letterbox for Pikku to collect. None, where
+   * there is no post.
+   */
+  #lettersIn(): number {
+    return this.#mail() === null ? 0 : lettersWaiting(this.#sql);
+  }
+
+  /**
+   * Starts asking the post office who is on its roster and what has been
+   * written to Pikku, if it is time to, and returns without waiting for
+   * the answer. Asking costs nothing, but each letter taken in is looked
+   * at, which does. So nothing is asked for that there is nothing to look
+   * at it with, or while Pikku is paused or the day's money is spent.
+   *
+   * It goes by real time, which is given so that the tests can choose it.
+   */
+  checkMail(real: number = Date.now()): boolean {
+    const world = loadWorld(this.#sql);
+    const mail = this.#mail();
+    const kept = loadMail(this.#sql);
+
+    if (
+      world === null ||
+      mail === null ||
+      this.#collecting !== null ||
+      real - kept.askedAt < MAIL_EVERY_MS ||
+      this.#judgeFor(world.seed) === null ||
+      this.#restUntil(real) !== null
+    ) {
+      return false;
+    }
+
+    // It has been asked now, whatever comes of the asking.
+    saveMail(this.#sql, { ...kept, askedAt: real });
+    this.#collecting = settle(
+      this.runFiber("mail", () => this.#collect(mail, real)),
+      "Collecting Pikku's mail failed.",
+      () => {
+        this.#collecting = null;
+      }
+    );
+
+    return true;
+  }
+
+  /**
+   * Asks the post office who is on its roster, and for what has been
+   * written to Pikku since the last letter taken in. A Pikku that is not on
+   * the roster has no mail to ask for.
+   */
+  async #collect(mail: MailSettings, real: number): Promise<void> {
+    const door = await this.#door(mail);
+
+    if (door === null) {
+      return;
+    }
+
+    const creatures = await readCreatures(door);
+
+    if (creatures === null) {
+      this.#noteMail("The post office could not say who is on its roster.");
+
+      return;
+    }
+
+    const letters = isListed(creatures, mail.domain)
+      ? await collectMail(door, loadMail(this.#sql).after)
+      : [];
+
+    if (letters === null) {
+      saveMail(this.#sql, { ...loadMail(this.#sql), creatures });
+      this.#noteMail("The post office could not hand over Pikku's mail.");
+
+      return;
+    }
+
+    this.ctx.storage.transactionSync(() => {
+      let { after } = loadMail(this.#sql);
+
+      // Oldest first, and no further than there is room for. What is left
+      // stays at the post office, to be asked for again.
+      for (const letter of letters) {
+        if (!this.#takeLetterIn(letter, creatures, mail.domain, real)) {
+          break;
+        }
+
+        after = Math.max(after, letter.id);
+      }
+
+      saveMail(this.#sql, {
+        ...loadMail(this.#sql),
+        after,
+        creatures,
+        trouble: null,
+      });
+    });
+  }
+
+  /**
+   * Writes down one letter to Pikku: to be looked at, or let go at the
+   * door. Nobody has more than a few letters looked at in a day, however
+   * many they write, and what is let go is kept without its words. It
+   * answers false, and writes nothing, if there is no room for a letter
+   * that would be looked at: enough are held already, or the day's share
+   * has been looked at.
+   */
+  #takeLetterIn(
+    letter: Letter,
+    creatures: readonly Listed[],
+    me: string,
+    real: number
+  ): boolean {
+    const sifted = siftLetter(letter, creatures, me);
+    const today = spendingDayStart(real);
+
+    if (!sifted.take) {
+      takeLetter(this.#sql, {
+        domain: clip(letter.from, DOMAIN_KEPT),
+        id: letter.id,
+        name: null,
+        realAt: real,
+        text: null,
+        why: sifted.why,
+      });
+
+      return true;
+    }
+
+    // A writer's letters past their share are let go without waiting on
+    // room, so that one who writes a great many holds nobody else's up.
+    const crowded =
+      lettersLookedAtFrom(this.#sql, sifted.domain, today) >=
+      LETTERS_PER_WRITER;
+
+    const full =
+      lettersLookedAtSince(this.#sql, today) >= LETTERS_READ_PER_DAY ||
+      lettersHeld(this.#sql) >= LETTERS_HELD;
+
+    if (full && !crowded) {
+      return false;
+    }
+
+    takeLetter(this.#sql, {
+      domain: sifted.domain,
+      id: letter.id,
+      name: crowded ? null : sifted.name,
+      realAt: real,
+      text: crowded ? null : sifted.text,
+      why: crowded ? "crowded" : null,
+    });
+
+    return true;
+  }
+
+  /**
+   * Starts looking at the next letter to Pikku, if there is one and
+   * something to look at it with, and returns without waiting.
+   *
+   * It goes by real time, which is given so that the tests can choose it.
+   */
+  startLooking(real: number = Date.now()): boolean {
+    const world = loadWorld(this.#sql);
+    const judge = world === null ? null : this.#judgeFor(world.seed);
+
+    if (
+      world === null ||
+      judge === null ||
+      this.#looking !== null ||
+      this.#restUntil(real) !== null
+    ) {
+      return false;
+    }
+
+    const next = nextLetter(this.#sql, real, LETTER_RETRY_MS);
+
+    if (next === null) {
+      return false;
+    }
+
+    beginLooking(this.#sql, next.id);
+    this.#mind ??= this.#createMind(world.seed);
+    const { moderate } = this.#mind;
+    this.#looking = settle(
+      this.runFiber("letter-in", () => this.#lookAt(judge, moderate, next)),
+      "Looking at a letter to Pikku failed.",
+      () => {
+        this.#looking = null;
+      }
+    );
+
+    return true;
+  }
+
+  /**
+   * Looks at one letter to Pikku, as a note in the letterbox is looked at.
+   * Whoever wrote it is on the post office's roster, and its words are a
+   * stranger's all the same. They are checked first, with the check that
+   * Pikku's own words get, which costs nothing. What passes goes to the
+   * judge that looks at gifts, as a note, and only a letter the judge would
+   * have Pikku keep is ever put in the letterbox for Pikku.
+   */
+  async #lookAt(
+    judge: Judge,
+    moderate: Moderate,
+    letter: Arrived
+  ): Promise<void> {
+    let spend: Spend | null = null;
+    let why: DroppedLetter | null = "unfit";
+    let failed = false;
+
+    try {
+      if (await isFitToShow(moderate, `${letter.name}: ${letter.text}`)) {
+        const judging = await judge(
+          {
+            from: letter.name,
+            kind: "note",
+            note: letter.text,
+            picture: null,
+          },
+          AbortSignal.timeout(JUDGE_LIMIT_MS)
+        );
+
+        ({ spend } = judging);
+        const { outcome } = judging.judged;
+        why = outcome === "kept" ? null : outcome;
+      }
+    } catch (error) {
+      failed = true;
+      spend = error instanceof TurnError ? error.spend : spend;
+      warn(`Looking at a letter to Pikku failed: ${whyOf(error)}`);
+    }
+
+    endLooking(this.#sql, letter.id, {
+      attempts: LETTER_ATTEMPTS,
+      failed,
+      realAt: Date.now(),
+      spend,
+      why,
+    });
+    this.#publish();
+  }
+
+  /**
+   * Has Pikku take the letters out of the letterbox, if Pikku is at the
+   * Post Office and awake, and tells Pikku and viewers what each says. It
+   * is told as news, and never while a heartbeat is running. As with a
+   * gift, the mind is due a turn at once to hear of it. What Pikku read
+   * long enough ago and never answered is let go.
+   *
+   * What has waited too long is judged by real time, which is given so that
+   * the tests can choose it.
+   */
+  tellLetters(at: number, real: number = Date.now()): boolean {
+    lapseLetters(this.#sql, real - LETTER_WAITS_MS);
+
+    const world = loadWorld(this.#sql);
+    const loop = loadLoop(this.#sql);
+    const mail = this.#mail();
+
+    if (
+      world === null ||
+      loop === null ||
+      mail === null ||
+      this.#beating !== null
+    ) {
+      return false;
+    }
+
+    const { activity } = advanceWorld(world, at).world.creature;
+    const there = atLetterbox(activity) && !isSleepTime(at);
+    const found = there ? waitingLetters(this.#sql) : [];
+
+    if (found.length === 0) {
+      return false;
+    }
+
+    const news = found.map((letter) =>
+      newsOfLetter(
+        {
+          before: lastWrittenTo(this.#sql, letter.domain),
+          link: threadLink(mail.office, mail.domain, letter.domain),
+          name: letter.name,
+          text: letter.text,
+        },
+        at
+      )
+    );
+
+    this.ctx.storage.transactionSync(() => {
+      appendEvents(this.#sql, news);
+      saveLoop(this.#sql, {
+        ...loop,
+        inbox: [...loop.inbox, ...news],
+        nextBeatAt:
+          loop.failures === 0 ? Math.min(loop.nextBeatAt, at) : loop.nextBeatAt,
+      });
+
+      for (const letter of found) {
+        markLetterRead(this.#sql, letter.id, { at, realAt: real });
+      }
+    });
+    this.#publish();
+
+    return true;
+  }
+
+  /**
+   * Starts posting the next letter Pikku wrote, once Pikku has got up from
+   * the desk, and returns without waiting for it. A letter is marked as
+   * being posted before the post office is asked, so that one cut short by
+   * a restart is never posted a second time.
+   */
+  startMail(at: number): boolean {
+    const mail = this.#mail();
+
+    const next =
+      mail === null || this.#mailing !== null
+        ? null
+        : nextLetterOut(this.#sql, at - WRITE_SECONDS * SECOND);
+
+    if (mail === null || next === null) {
+      return false;
+    }
+
+    beginPosting(this.#sql, next.id);
+    this.#mailing = settle(
+      this.runFiber("letter", () => this.#post(mail, next)),
+      "Posting a letter of Pikku's failed.",
+      () => {
+        this.#mailing = null;
+      }
+    );
+
+    return true;
+  }
+
+  /**
+   * Posts one letter and notes the number the post office gave it, or why
+   * it did not go. Nothing goes out while Pikku is paused or the day's
+   * money is spent.
+   */
+  async #post(mail: MailSettings, next: QueuedLetter): Promise<void> {
+    let letter: number | null = null;
+    let error: string | null = "Posting it was cut short.";
+
+    try {
+      const door =
+        this.#restUntil(Date.now()) === null ? await this.#door(mail) : null;
+
+      if (door === null) {
+        error = "Pikku has no key to sign a letter, or is being kept in bed.";
+      } else {
+        const posted = await postLetter(door, {
+          body: next.text,
+          id: crypto.randomUUID(),
+          now: Date.now(),
+          to: next.domain,
+        });
+
+        if (posted.ok) {
+          letter = posted.letter.id;
+          error = null;
+        } else {
+          error = `The post office would not take a letter: ${clip(posted.why, WHY_KEPT)}.`;
+          this.#noteMail(error);
+        }
+      }
+    } finally {
+      endPosting(this.#sql, next.id, { error, letter });
+    }
+  }
+
+  /** Waits for whatever is being asked of the post office, or looked at from it. */
+  async whenMail(): Promise<void> {
+    await Promise.all([this.#mailing, this.#collecting, this.#looking]);
+  }
+
+  /**
+   * Tells Pikku, and viewers, what became of any letter Pikku wrote. It is
+   * told as news, as what Pikku reads is, and never while a heartbeat is
+   * running.
+   */
+  tellPosted(at: number): boolean {
+    const loop = loadLoop(this.#sql);
+    const mail = this.#mail();
+
+    const over =
+      this.#beating === null && mail !== null ? untoldPosted(this.#sql) : [];
+
+    if (loop === null || mail === null || over.length === 0) {
+      return false;
+    }
+
+    const news = over.map((posted) =>
+      newsOfPosted(
+        {
+          link: threadLink(mail.office, mail.domain, posted.domain),
+          name: posted.name,
+          sent: posted.letter !== null,
+          text: posted.text,
+        },
+        at
+      )
+    );
+
+    this.ctx.storage.transactionSync(() => {
+      appendEvents(this.#sql, news);
+      saveLoop(this.#sql, { ...loop, inbox: [...loop.inbox, ...news] });
+
+      for (const posted of over) {
+        markPostedTold(this.#sql, posted.id, at);
+      }
+    });
+    this.#publish();
+
+    return true;
+  }
+
+  /**
+   * What there is to do by post, for a Pikku with anyone to write to: who
+   * they are, how many of the day's letters are left, and whose letters
+   * Pikku has read and not answered.
+   */
+  #mailFor(observation: Observation): Observation["mail"] {
+    const friends = this.#penFriends();
+
+    if (friends.length === 0) {
+      return null;
+    }
+
+    return {
+      creatures: friends.map((friend) => nameOf(friend)),
+      lettersLeft: Math.max(
+        0,
+        LETTERS_PER_DAY - lettersWrittenOn(this.#sql, observation.day)
+      ),
+      unanswered: unansweredLetters(this.#sql).map(({ name, text }) => ({
+        from: name,
+        text,
+      })),
+    };
+  }
+
+  /**
+   * Why Pikku cannot write a letter just now, as Pikku is told it, or null
+   * if Pikku can. The world has already said the words could go in one.
+   * This says whether there is anyone by that name to write to, any post
+   * going out, and any of the day's letters left.
+   */
+  #unwritable(
+    action: Extract<Action, { type: "write" }>,
+    day: number
+  ): string | null {
+    const mail = this.#mail();
+    const friends = this.#penFriends();
+
+    if (mail === null || friends.length === 0) {
+      return "There is no post going out from the Post Office just now.";
+    }
+
+    const { creatures } = loadMail(this.#sql);
+
+    if (findCreature(action.to, creatures, mail.domain) === null) {
+      return `There is nobody of that name to write to. You can write to ${namesIn(friends.map((friend) => nameOf(friend)))}.`;
+    }
+
+    if (lettersWrittenOn(this.#sql, day) >= LETTERS_PER_DAY) {
+      return "You have written all your letters for today.";
+    }
+
+    return setOutLetter(action.text) === null
+      ? "The Post Office would not take that letter as it is written."
+      : null;
+  }
+
+  /** Pikku's post, for the admin page. */
+  #mailSeen(real: number, day: number): MailSeen {
+    const mail = this.#mail();
+    const { creatures, trouble } = loadMail(this.#sql);
+
+    return {
+      creatures:
+        mail === null
+          ? []
+          : othersOn(creatures, mail.domain).map((other) => nameOf(other)),
+      domain: mail?.domain ?? null,
+      listed: mail !== null && isListed(creatures, mail.domain),
+      office: mail?.office ?? null,
+      read: lettersTakenSince(this.#sql, spendingDayStart(real)),
+      trouble,
+      unanswered: unansweredLetters(this.#sql).length,
+      waiting: lettersWaiting(this.#sql),
+      written: lettersWrittenOn(this.#sql, day),
     };
   }
 
@@ -2746,7 +3406,11 @@ export class CreatureAgent extends Agent<Env, ViewerState | null> {
       },
       // A Pikku signed in to X is offered what is done there, under the name
       // it is signed in as.
-      abilities: () => ({ x: this.#signedIn()?.handle ?? null }),
+      // And one with anyone to write to by post is offered that.
+      abilities: () => ({
+        mail: this.#penFriends().length > 0,
+        x: this.#signedIn()?.handle ?? null,
+      }),
       memory: {
         load: () => loadMind(this.#sql),
         save: (state) => {
@@ -2798,6 +3462,7 @@ export class CreatureAgent extends Agent<Env, ViewerState | null> {
           this.#queueLook(step);
           this.#queueMake(step);
           this.#queuePost(step);
+          this.#queueLetter(step);
         }
 
         if (step.turn !== null) {
@@ -2853,7 +3518,9 @@ export class CreatureAgent extends Agent<Env, ViewerState | null> {
           curious: keenest(interests, observation.day, CURIOUS_SHOWN),
           lasting: lastingOf(interests, observation.day, LASTING_SHOWN),
           made: madeTitles(this.#sql, MADE_RECALLED),
+          flag: inLetterbox(this.#sql) + this.#lettersIn() > 0,
           madeToday: thingMadeOn(this.#sql, observation.day),
+          mail: this.#mailFor(observation),
           x: this.#xFor(observation),
         };
       },
@@ -2929,6 +3596,45 @@ export class CreatureAgent extends Agent<Env, ViewerState | null> {
         day: dayNumber(step.world.creature, done.at),
         realAt: Date.now(),
         text: written.ok ? written.text : done.action.text.trim(),
+      });
+    }
+  }
+
+  /**
+   * Puts the letter Pikku sat down to write in the queue to be posted, set
+   * out as the post office takes it. Whatever its reader had written to
+   * Pikku is answered by it.
+   */
+  #queueLetter(step: Step): void {
+    const { done } = step;
+    const mail = this.#mail();
+
+    if (
+      done === null ||
+      !done.result.ok ||
+      done.action.type !== "write" ||
+      mail === null
+    ) {
+      return;
+    }
+
+    const to = findCreature(
+      done.action.to,
+      loadMail(this.#sql).creatures,
+      mail.domain
+    );
+
+    // A letter to nobody is never posted. The server said there was
+    // somebody of that name before the world was asked.
+    if (to !== null) {
+      queueLetter(this.#sql, {
+        at: done.at,
+        callId: done.callId,
+        day: dayNumber(step.world.creature, done.at),
+        domain: to.domain,
+        name: nameOf(to),
+        realAt: Date.now(),
+        text: setOutLetter(done.action.text) ?? done.action.text.trim(),
       });
     }
   }
@@ -3075,6 +3781,8 @@ export class CreatureAgent extends Agent<Env, ViewerState | null> {
     forgetSources(this.#sql, today);
     // What strangers wrote to Pikku on X is not kept for ever either.
     forgetMentions(this.#sql, today - MENTIONS_KEPT_DAYS * REAL_DAY_MS);
+    // Nor are the letters other creatures wrote, once they are done with.
+    forgetLetters(this.#sql, today - LETTERS_KEPT_DAYS * REAL_DAY_MS);
 
     return pruneTurns(this.#sql, today - TURN_LOG_DAYS * REAL_DAY_MS);
   }
@@ -3293,6 +4001,8 @@ export class CreatureAgent extends Agent<Env, ViewerState | null> {
       ["make", this.#making],
       ["post", this.#posting],
       ["mentions", this.#asking ?? this.#weighing],
+      ["letter", this.#mailing],
+      ["mail", this.#collecting ?? this.#looking],
     ];
 
     return under.flatMap(([name, work]) => (work === null ? [] : [name]));
@@ -3381,6 +4091,7 @@ export class CreatureAgent extends Agent<Env, ViewerState | null> {
             ? null
             : { day: mind.day, id: mind.sessionId, stale: mind.stale },
       },
+      mail: this.#mailSeen(real, dayNumber(world.creature, at)),
       watch: this.#watchSeen(real),
       x: this.#xSeen(real, dayNumber(world.creature, at)),
     };
@@ -3400,6 +4111,7 @@ export class CreatureAgent extends Agent<Env, ViewerState | null> {
       creature: world.creature,
       events: recentEvents(this.#sql, VIEWER_EVENTS),
       gifts: giftsOnMap(this.#sql, GIFTS_SHOWN),
+      letters: this.#lettersIn(),
       said: world.said,
       seed: world.seed,
       thought: loop.thought,

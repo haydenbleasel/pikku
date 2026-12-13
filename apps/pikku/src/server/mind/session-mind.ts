@@ -17,6 +17,7 @@ import {
   describeFound,
   describeLasting,
   describeObservation,
+  describeUnanswered,
   describeWaiting,
   describeWonders,
   instructionsWith,
@@ -351,6 +352,7 @@ const KEPT_WHOLE: ReadonlySet<WorldEventKind> = new Set([
   "gift",
   "happened",
   "made",
+  "mailed",
   "posted",
   "read",
 ]);
@@ -443,6 +445,12 @@ const messageFor = (
 
   if (waiting !== null) {
     lines.push(waiting);
+  }
+
+  const unanswered = fresh ? describeUnanswered(observation) : null;
+
+  if (unanswered !== null) {
+    lines.push(unanswered);
   }
 
   if (fresh && earlier.length > 0) {

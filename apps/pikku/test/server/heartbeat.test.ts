@@ -559,6 +559,21 @@ describe("news that comes while Pikku is in the middle of something", () => {
     expect(next.loop.inbox).toHaveLength(0);
   });
 
+  it("cuts a sit short for a letter Pikku has taken out of the letterbox", async () => {
+    const letter: WorldEvent = {
+      ...gift,
+      kind: "letter",
+      text: "Pikku found a letter from Moss in the letterbox.",
+    };
+
+    const sitting = await midway({ minutes: 10, type: "wait" }, letter);
+    const { mind, seen } = scripted([{ place: "patch", type: "go_to" }]);
+    const next = await beat(sitting.world, sitting.loop, mind, SOON);
+
+    expect(seen[0]?.news).toStrictEqual([letter]);
+    expect(next.turn).toMatchObject({ accepted: true, action: "go_to patch" });
+  });
+
   it("leaves anything else to be finished first", async () => {
     const walking = await midway({ place: "patch", type: "go_to" }, gift);
     const { mind, seen } = scripted([]);
@@ -719,6 +734,37 @@ describe("checking Pikku's words", () => {
     expect(not.world.creature.activity.kind).toBe("idle");
     expect(allowed.results[0]).toMatchObject({ ok: true });
     expect(done.world.creature.activity.kind).toBe("posting");
+  });
+
+  it("never writes words that fail it in a letter", async () => {
+    const start = fresh();
+
+    const world = {
+      ...start.world,
+      creature: {
+        ...start.world.creature,
+        activity: {
+          ...start.world.creature.activity,
+          placeId: "office" as const,
+        },
+      },
+    };
+
+    const write: Action = {
+      text: "Something unkind.",
+      to: "Moss",
+      type: "write",
+    };
+
+    const refused = scripted([write], "Just because.", unfit);
+    const allowed = scripted([write]);
+    const not = await beat(world, start.loop, refused.mind, START);
+    const done = await beat(world, start.loop, allowed.mind, START);
+
+    expect(refused.results[0]).toMatchObject({ ok: false });
+    expect(not.world.creature.activity.kind).toBe("idle");
+    expect(allowed.results[0]).toMatchObject({ ok: true });
+    expect(done.world.creature.activity.kind).toBe("writing");
   });
 
   it("keeps a thought that fails it to Pikku", async () => {

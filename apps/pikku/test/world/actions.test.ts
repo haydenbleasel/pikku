@@ -23,6 +23,8 @@ import {
   WANDER_SECONDS,
   WATCH_COOLDOWN_SECONDS,
   WATCH_SECONDS,
+  WRITE_PLACE,
+  WRITE_SECONDS,
   isUnderCover,
   offeredAt,
 } from "../../src/world/activities.ts";
@@ -307,6 +309,7 @@ describe("using a place", () => {
       "listen",
       "greet",
       "paddle",
+      "sort",
     ]);
     expect(() => offeredAt(elsewhere)).toThrow(
       "No use is defined for the moon."
@@ -1134,6 +1137,137 @@ describe("writing something for X", () => {
         "There is nobody by that name to answer. Name them as they are named to you.",
     });
     expect(events.map((event) => event.kind)).toStrictEqual(["refused"]);
+  });
+});
+
+describe("writing a letter", () => {
+  const letter = {
+    text: "Hello from the island.\n\nThe tide went out and left a crab.",
+    to: "Moss",
+    type: "write",
+  } as const;
+
+  const refused = (text: string) =>
+    act(worldAt(WRITE_PLACE), { ...letter, text }, START);
+
+  it("sits Pikku down at the desk for a while, which is company of a kind", () => {
+    const lonely = worldAt(WRITE_PLACE);
+    lonely.creature.needs.social = 0.2;
+    const { events, result, world } = act(lonely, letter, START);
+    const after = complete(world, START);
+
+    expect(result).toStrictEqual({
+      ok: true,
+      summary: "Writing a letter at the Post Office.",
+    });
+    expect(events).toStrictEqual([]);
+    expect(world.creature.activity).toStrictEqual({
+      endsAt: START + WRITE_SECONDS * SECOND,
+      kind: "writing",
+      placeId: WRITE_PLACE,
+      startedAt: START,
+    });
+    expect(after.world.creature.needs.social).toBeCloseTo(0.5, 2);
+  });
+
+  it("can only be done at the Post Office, and not out at a landmark", () => {
+    const elsewhere = PLACE_IDS.filter((place) => place !== WRITE_PLACE);
+    const away = act(worldAt("cafe"), letter, START);
+
+    expect(
+      elsewhere.filter((place) => act(worldAt(place), letter, START).result.ok)
+    ).toStrictEqual([]);
+    expect(away.result).toStrictEqual({
+      ok: false,
+      reason:
+        "There is nothing to write a letter with here. The writing desk is at the Post Office.",
+    });
+    expect(away.events.map((event) => event.text)).toStrictEqual([
+      "Pikku wanted to write a letter, but the writing desk is at the Post Office.",
+    ]);
+    expect(
+      act(
+        {
+          ...worldAt(WRITE_PLACE),
+          creature: {
+            ...worldAt(WRITE_PLACE).creature,
+            activity: {
+              ...worldAt(WRITE_PLACE).creature.activity,
+              landmark: "bench",
+            },
+          },
+        },
+        letter,
+        START
+      ).result.ok
+    ).toBeFalsy();
+  });
+
+  it("is written in the logs as what it is, with its words", () => {
+    expect(labelAction({ ...letter, text: "Hello.", to: " Moss " })).toBe(
+      'write to Moss "Hello."'
+    );
+  });
+
+  it("is turned away if it is to nobody", () => {
+    const { events, result } = act(
+      worldAt(WRITE_PLACE),
+      { ...letter, to: "  " },
+      START
+    );
+
+    expect(result).toStrictEqual({
+      ok: false,
+      reason:
+        "A letter needs someone to go to. Name them as they are named to you.",
+    });
+    expect(events.map((event) => event.text)).toStrictEqual([
+      "Pikku sat down to write a letter and got in a muddle.",
+    ]);
+  });
+
+  it("is turned away whole if the words could not go in one", () => {
+    expect(refused(" \n ").result).toStrictEqual({
+      ok: false,
+      reason: "You sat down at the writing desk with nothing to write.",
+    });
+    expect(refused("x".repeat(1001)).result).toStrictEqual({
+      ok: false,
+      reason:
+        "That is too long for one letter. Keep it to 1000 characters or fewer.",
+    });
+    expect(refused("More at pikku.world").result).toStrictEqual({
+      ok: false,
+      reason:
+        "A letter cannot carry a web address, or anything that looks like one. Leave it out, and put a space after every full stop.",
+    });
+    expect(refused(`Found this: a1${"b2c3".repeat(8)}`).result).toStrictEqual({
+      ok: false,
+      reason:
+        "A letter cannot carry a long run of letters and digits. Leave it out.",
+    });
+  });
+
+  it("is not done over and over: a fourth letter running is put off", () => {
+    let world = worldAt(WRITE_PLACE);
+    let at = START;
+    const outcomes: boolean[] = [];
+
+    for (let turn = 0; turn < 4; turn += 1) {
+      const acted = act(world, letter, at);
+      outcomes.push(acted.result.ok);
+
+      const done = complete(acted.world, at);
+      ({ world } = done);
+      ({ at } = done);
+    }
+
+    expect(outcomes).toStrictEqual([true, true, true, false]);
+    expect(act(world, letter, at).result).toStrictEqual({
+      ok: false,
+      reason:
+        "You have written a lot of letters lately. Try something different.",
+    });
   });
 });
 

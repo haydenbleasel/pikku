@@ -41,6 +41,8 @@ export interface Living {
   ferry: Ferry | null;
   /** What visitors have left that is on the island now. */
   gifts: readonly GiftOnMap[];
+  /** How many letters from other creatures are waiting at the Post Office. */
+  letters: number;
   /** How high the sea stands above its middle height, in metres. */
   sea: number;
 }
@@ -97,16 +99,21 @@ const letterboxOn = (ground: Ground): Stood => {
 };
 
 /**
- * The gifts as one form: the letterbox with what is waiting in it, and what
- * Pikku kept lying near the place it was found at.
+ * The gifts as one form: the letterbox with what is waiting in it, which is
+ * what visitors have left and the letters other creatures have sent, and
+ * what Pikku kept lying near the place it was found at.
  */
-const giftsForm = (ground: Ground, gifts: readonly GiftOnMap[]): Form => {
+const giftsForm = (
+  ground: Ground,
+  gifts: readonly GiftOnMap[],
+  letters: number
+): Form => {
   const form = createForm();
   const stood = letterboxOn(ground);
 
   add(
     form,
-    letterboxForm(waitingIn(gifts)),
+    letterboxForm(waitingIn(gifts) + letters),
     new Matrix4().makeRotationY(stood.turn).setPosition(...stood.at)
   );
   layKept(form, ground, gifts);
@@ -358,14 +365,17 @@ export const createLife = (ground: Ground, matte: Material): Life => {
     boat.rotation.z = Math.sin(seconds * 1.1) * 0.05;
   };
 
-  const layGifts = (left: readonly GiftOnMap[]): void => {
-    const key = left.map((gift) => `${gift.id}:${gift.state}`).join(",");
+  const layGifts = (left: readonly GiftOnMap[], letters: number): void => {
+    const key = [
+      letters,
+      ...left.map((gift) => `${gift.id}:${gift.state}`),
+    ].join(",");
 
     if (key !== giftsKey) {
       giftsKey = key;
       gifts.geometry.dispose();
-      gifts.geometry = toGeometry(giftsForm(ground, left));
-      tag.show(waitingIn(left));
+      gifts.geometry = toGeometry(giftsForm(ground, left, letters));
+      tag.show(waitingIn(left) + letters);
     }
   };
 
@@ -442,7 +452,7 @@ export const createLife = (ground: Ground, matte: Material): Life => {
     update: (living, seconds) => {
       moveFerry(living.ferry, seconds, living.sea);
       moveBoat(seconds, living.sea);
-      layGifts(living.gifts);
+      layGifts(living.gifts, living.letters);
       floatGlyphs(living.pikku, seconds);
       spreadRipples(living.pikku, seconds, living.sea);
     },

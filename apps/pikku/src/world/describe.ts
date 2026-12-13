@@ -28,12 +28,14 @@ const DOING: Readonly<Record<ActivityKind, Telling<string>>> = {
   paddle: (place) => `Paddling in the shallows at ${place}`,
   posting: (place) => `Writing something on the phone at ${place}`,
   sleeping: (place) => `Fast asleep in ${place}`,
+  sort: (place) => `Sorting the post at ${place}`,
   tinker: (place) => `Tinkering in ${place}`,
   thinking: (place) => `Sitting and thinking at ${place}`,
   waiting: (place) => `Sitting quietly at ${place}`,
   walking: (place) => `Walking to ${place}`,
   wandering: (place) => `Having a wander round ${place}`,
   watching: (place, animals) => `Watching the ${animals} at ${place}`,
+  writing: (place) => `Writing a letter at ${place}`,
 };
 
 const DID: Readonly<Record<ActivityKind, Telling<string | null>>> = {
@@ -50,12 +52,14 @@ const DID: Readonly<Record<ActivityKind, Telling<string | null>>> = {
   paddle: (place) => `Pikku paddled in the shallows at ${place}.`,
   posting: (place) => `Pikku put the phone away at ${place}.`,
   sleeping: () => "Pikku woke up.",
+  sort: (place) => `Pikku sorted the post at ${place}.`,
   tinker: (place) => `Pikku tinkered in ${place}.`,
   thinking: (place) => `Pikku sat and had a long think at ${place}.`,
   waiting: () => null,
   walking: (place) => `Pikku reached ${place}.`,
   wandering: (place) => `Pikku had a wander round ${place}.`,
   watching: (place, animals) => `Pikku sat with the ${animals} at ${place}.`,
+  writing: (place) => `Pikku finished a letter at ${place}.`,
 };
 
 /** The place an activity is about: where it happens, or where a walk ends. */

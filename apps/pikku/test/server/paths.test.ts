@@ -96,6 +96,16 @@ describe("whose a request is", () => {
     expect(worlds(described)).toStrictEqual(described);
   });
 
+  it("gives the world the address a post office reads Pikku's key from, and no other like it", () => {
+    expect(
+      worlds([
+        "/.well-known/post-office.json",
+        "/.well-known/post-office",
+        "/.well-known/security.txt",
+      ])
+    ).toStrictEqual(["/.well-known/post-office.json"]);
+  });
+
   it("gives the world anything else under /api/, to be refused there", () => {
     const paths = ["/api/asking", "/api/ask/more", "/api/docs", "/api/"];
     expect(worlds(paths)).toStrictEqual(paths);

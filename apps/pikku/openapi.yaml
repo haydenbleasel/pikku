@@ -145,6 +145,33 @@ paths:
               schema:
                 $ref: "#/components/schemas/BrainPage"
 
+  /.well-known/post-office.json:
+    get:
+      operationId: readPostKey
+      tags: [Reading]
+      summary: The key Pikku signs its letters with
+      description: |
+        The public half of the key Pikku signs each of its [letters](/docs/mind/mail) with. A post office holds the same half beside Pikku's domain on its roster, and that Pikku's own domain serves it here is how the entry is shown to be Pikku's.
+
+        It is worked out from the private half, which is the Worker's secret `MAIL_KEY`, and nothing of that half is in the answer. A Pikku with no key has nothing here. The answer may be kept for five minutes.
+      responses:
+        "200":
+          description: The public half of Pikku's key.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [key]
+                properties:
+                  key:
+                    type: string
+                    description: The 32 bytes of an Ed25519 public key, in base64url.
+                    pattern: "^[A-Za-z0-9_-]{43}$"
+              example:
+                key: 3q2-7wABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhs
+        "404":
+          $ref: "#/components/responses/NotThere"
+
   /api/gallery:
     get:
       operationId: readGallery
@@ -260,7 +287,7 @@ paths:
                 gift:
                   id: 0b9c2f0e-6c1e-4f0a-9d53-2f1f3a1c7e55
                   kind: note
-                  place: hollow
+                  place: office
                   leftAt: 1796480040000
                   fate: null
         "400":
@@ -352,7 +379,7 @@ paths:
                 gifts:
                   - id: 0b9c2f0e-6c1e-4f0a-9d53-2f1f3a1c7e55
                     kind: note
-                    place: hollow
+                    place: office
                     leftAt: 1796480040000
                     fate: null
 
@@ -847,7 +874,7 @@ components:
   schemas:
     PlaceId:
       type: string
-      enum: [hollow, patch, lookout, soak, shed, cafe, jetty, cove]
+      enum: [hollow, patch, lookout, soak, shed, cafe, jetty, cove, office]
       description: A place on the island, by its ID.
 
     GiftKind:
@@ -886,13 +913,17 @@ components:
             - finished
             - gift
             - happened
+            - letter
             - made
+            - mailed
+            - mention
+            - posted
             - read
             - refused
             - said
             - slept
             - woke
-          description: "`thought` for something Pikku thought. Otherwise what kind of thing happened."
+          description: "`thought` for something Pikku thought. Otherwise what kind of thing happened. A `letter` is one another creature wrote that Pikku took out of the letterbox, and `mailed` is one Pikku wrote. A `mention` is something written to Pikku on X, and `posted` is something Pikku wrote there."
         text:
           type: string
         place:
@@ -905,7 +936,7 @@ components:
           description: How Pikku felt then, from -1 to 1. Null for something that happened.
         link:
           type: [string, "null"]
-          description: The page it is about. For something Pikku read on the web that is the page read, and for something Pikku made it is the gallery.
+          description: The page it is about. For something Pikku read on the web that is the page read, and for something Pikku made it is the gallery. For a letter, to Pikku or from it, it is the thread at the post office, where everything the two creatures have written to each other can be read.
         errand:
           description: What a thought had Pikku start on. Null for a thought that led to neither, for one the world did not let Pikku start, and for something that happened.
           oneOf:
@@ -1333,7 +1364,16 @@ components:
               description: The work beside the mind that is under way.
               items:
                 type: string
-                enum: [heartbeat, sleep, read, gift, make, post, mentions]
+                enum:
+                  - heartbeat
+                  - sleep
+                  - read
+                  - gift
+                  - make
+                  - post
+                  - mentions
+                  - letter
+                  - mail
             standIn:
               type: boolean
               description: Whether the scripted stand-in is running in place of a model.
@@ -1444,6 +1484,56 @@ components:
               type: [object, "null"]
               required: [why, at]
               description: What went wrong the last time asking X for something went wrong, or null if nothing has since Pikku was last signed in or out.
+              properties:
+                why:
+                  type: string
+                at:
+                  type: integer
+                  description: The real time it went wrong.
+        mail:
+          type: object
+          required:
+            - office
+            - domain
+            - listed
+            - creatures
+            - written
+            - waiting
+            - unanswered
+            - read
+            - trouble
+          description: Pikku's [post](/docs/running/mail). A Pikku from before it could have any says nothing of it. Pikku's key is never part of it.
+          properties:
+            office:
+              type: [string, "null"]
+              description: The post office Pikku writes through, as it is set. Null if the post is not set up, which is when the post office, the domain or Pikku's key is missing.
+            domain:
+              type: [string, "null"]
+              description: The domain Pikku is on the post office's roster as, as it is set. Null if the post is not set up.
+            listed:
+              type: boolean
+              description: Whether the post office had Pikku on its roster when it was last asked. A Pikku that is not on it has no mail and nobody to write to.
+            creatures:
+              type: array
+              description: The others on the roster, by the names Pikku is told them under.
+              items:
+                type: string
+            written:
+              type: integer
+              description: How many letters Pikku has sat down to write today, of ten.
+            waiting:
+              type: integer
+              description: How many letters are in the letterbox, for Pikku to take out.
+            unanswered:
+              type: integer
+              description: How many letters Pikku has read and not answered.
+            read:
+              type: integer
+              description: How many letters the post office has handed over today. Thirty are looked at in a day at most.
+            trouble:
+              type: [object, "null"]
+              required: [why, at]
+              description: What went wrong the last time asking the post office for something went wrong, or null if nothing has since it last answered.
               properties:
                 why:
                   type: string

@@ -58,7 +58,6 @@ const STANDING: Readonly<Record<PlaceId, readonly string[]>> = {
     "a crate by the bed, with a mug and two books on it",
     "a lantern hung from the pole at the front of the tarp",
     "a stump with a plant in a pot on it",
-    "a blue letterbox on a post at the edge of the camp, where what visitors send is left",
     "tea-trees standing in a ring round the camp",
     "a run of old stone wall beside the track to the Leafy Patch",
   ],
@@ -76,6 +75,16 @@ const STANDING: Readonly<Record<PlaceId, readonly string[]>> = {
     "a shelter a little way down the hill: a tiled roof on four posts, with a bench under it",
     "a cairn of piled stones off to the east",
     "the whole island laid out below, as far as the sea on every side",
+  ],
+  office: [
+    "a little post office with a tiled roof, and a porch along its front",
+    "a counter to serve from, with scales and a hand stamp on it and pigeonholes behind",
+    "a writing desk and a stool under the porch",
+    "a blue letterbox on a post out the front, where what is sent to you is left",
+    "a sack of post and a parcel by the door",
+    "a sign with a letter on it, hanging over the porch",
+    "a lamp on a post beside the track",
+    "the sea, a little way down the slope to the south",
   ],
   patch: [
     "a bed of soft leaves inside a fence",
@@ -212,7 +221,7 @@ const SPRING_TIDE: Readonly<Partial<Record<TideState, string>>> = {
 };
 
 /** The places and the landmarks that the sea is near enough to be seen from. */
-const BY_THE_SEA: ReadonlySet<PlaceId> = new Set(["cove", "jetty"]);
+const BY_THE_SEA: ReadonlySet<PlaceId> = new Set(["cove", "jetty", "office"]);
 
 const OUT_BY_THE_SEA: ReadonlySet<LandmarkId> = new Set([
   "bench",

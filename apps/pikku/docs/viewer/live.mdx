@@ -19,7 +19,8 @@ The server holds the world, and every viewer is connected to it over a WebSocket
 | `thought` | What Pikku thought on the latest turn, or nothing if the turn was a quiet one |
 | `said` | What Pikku said out loud on its latest turn, or nothing |
 | `events` | The eight most recent things that happened |
-| `gifts` | What is in the letterbox, and the last few things Pikku kept |
+| `gifts` | What visitors have left that is in the letterbox, and the last few things Pikku kept |
+| `letters` | How many letters from other creatures are waiting in the letterbox, where there are any. Only the number: what a letter says is in nobody's state until Pikku has taken it out |
 
 The connection is read-only. Nothing a viewer sends can change the world.
 

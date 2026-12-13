@@ -1,5 +1,12 @@
-import type { AdminPage, Busy, TurnSeen, XSeen } from "../../world/admin.ts";
+import type {
+  AdminPage,
+  Busy,
+  MailSeen,
+  TurnSeen,
+  XSeen,
+} from "../../world/admin.ts";
 import { formatClock } from "../../world/clock.ts";
+import { LETTERS_PER_DAY } from "../../world/letters.ts";
 import { POSTS_PER_DAY, REPLIES_PER_DAY } from "../../world/posts.ts";
 
 /**
@@ -78,6 +85,8 @@ export const describeTurn = (turn: TurnSeen | null, now: number): string => {
 const BUSY: Readonly<Record<Busy, string>> = {
   gift: "looking at a gift",
   heartbeat: "a turn",
+  letter: "posting a letter",
+  mail: "collecting the post",
   make: "making something",
   mentions: "reading what was written to Pikku on X",
   post: "sending a post to X",
@@ -166,6 +175,40 @@ export const describeXTrouble = (x: XSeen, now: number): string | null =>
 /** What has been written on X today, by Pikku and to Pikku, in a line. */
 export const describeXDay = (x: XSeen): string =>
   `${x.posts} of ${POSTS_PER_DAY} posts and ${x.replies} of ${REPLIES_PER_DAY} answers written. ${x.waiting} waiting for an answer. ${x.read} read from X.`;
+
+/** A few names as they are said in a sentence. */
+const AND = new Intl.ListFormat("en", { type: "conjunction" });
+
+/**
+ * Whether Pikku has any post, in a line: which post office it writes
+ * through and who is on its roster to write to.
+ */
+export const describeMail = (mail: MailSeen): string => {
+  if (mail.office === null || mail.domain === null) {
+    return "Not set up. Pikku has no post until MAIL_OFFICE, MAIL_DOMAIN and the secret MAIL_KEY are set.";
+  }
+
+  if (!mail.listed) {
+    return `Not on the roster. ${mail.office} does not list ${mail.domain}, so Pikku has nobody to write to.`;
+  }
+
+  return mail.creatures.length === 0
+    ? `On the roster of ${mail.office} as ${mail.domain}, with nobody else on it yet.`
+    : `On the roster of ${mail.office} as ${mail.domain}, and can write to ${AND.format(mail.creatures)}.`;
+};
+
+/** What last went wrong with the post, and how long ago, if anything has. */
+export const describeMailTrouble = (
+  mail: MailSeen,
+  now: number
+): string | null =>
+  mail.trouble === null
+    ? null
+    : `${mail.trouble.why} (${ago(now, mail.trouble.at)})`;
+
+/** What has come and gone by post today, in a line. */
+export const describeMailDay = (mail: MailSeen): string =>
+  `${mail.written} of ${LETTERS_PER_DAY} letters written. ${mail.waiting} in the letterbox, and ${mail.unanswered} read and not answered. ${mail.read} handed over by the post office.`;
 
 /**
  * How a sign-in to X ended, as the page says it to whoever X has just sent

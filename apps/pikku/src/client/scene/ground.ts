@@ -23,15 +23,19 @@ import {
   toMap,
 } from "./island.ts";
 import {
+  OFFICE_FLOOR,
   SHED,
   SHELTER,
+  STOOL_AT,
   CAFE,
   TOWEL_AT,
   clearOf,
   fromBuilding,
 } from "./layout.ts";
+import type { Building } from "./layout.ts";
 import { mix, smoothstep } from "./maths.ts";
 import { distanceToLine, isInside } from "./shapes.ts";
+import { stoolLiftAt } from "./stool.ts";
 
 /**
  * How high the ground is. The island is a low limestone shelf: a lip at the
@@ -178,6 +182,7 @@ const PADS: readonly Pad[] = [
   })),
   { ease: 14, radius: 24, x: SHED.at.x, y: SHED.at.y },
   { ease: 14, radius: 28, x: CAFE.at.x, y: CAFE.at.y },
+  { ease: 14, radius: 24, x: OFFICE_FLOOR.at.x, y: OFFICE_FLOOR.at.y },
   { ease: 18, radius: 40, x: POOL.x, y: POOL.y },
   { ease: 12, radius: 24, x: BED.x, y: BED.y },
   { ease: 12, radius: 38, x: PATCH.x, y: PATCH.y },
@@ -236,11 +241,25 @@ export const heightAt = (point: Point): number => {
   return height - poolDip(point);
 };
 
-/** How finely the ground under the shelter's floor is looked over. */
+/** How finely the ground under a floor is looked over. */
 const FLOOR_SAMPLES = 3;
 
-/** How far out from the shelter's floor Pikku begins to step up onto it. */
+/** How far out from a floor Pikku begins to step up onto it, in map units. */
 const FLOOR_STEP = 2.5;
+
+/**
+ * How far the Post Office's floor stands above the highest of the ground
+ * under it, in metres: a little more than the thickest paving stone, so
+ * that none of the paving about the place comes up through it.
+ */
+const OFFICE_RISE = 0.08;
+
+/**
+ * How high Pikku stands on a floor, or beside it so far off its edge in map
+ * units, where the ground itself is so high: a step up at the edge.
+ */
+const steppedUp = (floor: number, height: number, off: number): number =>
+  Math.max(height, mix(floor, height, off / FLOOR_STEP));
 
 /** How wide each square of the ground is before it is jostled, in metres. */
 const CELL = 1.6;
@@ -383,23 +402,39 @@ export const createGround = (): Ground => {
   const bed = toGround(BED_AT);
   const bedLies = meshHeightAt(bed.x, bed.z);
 
+  /** The highest the ground comes anywhere under a floor. */
+  const highestUnder = (floor: Building): number => {
+    let highest = Number.NEGATIVE_INFINITY;
+
+    for (let across = -FLOOR_SAMPLES; across <= FLOOR_SAMPLES; across += 1) {
+      for (
+        let forward = -FLOOR_SAMPLES;
+        forward <= FLOOR_SAMPLES;
+        forward += 1
+      ) {
+        const spot = toGround(
+          fromBuilding(
+            floor,
+            ((forward / FLOOR_SAMPLES) * floor.depth) / 2,
+            ((across / FLOOR_SAMPLES) * floor.width) / 2
+          )
+        );
+
+        highest = Math.max(highest, meshHeightAt(spot.x, spot.z));
+      }
+    }
+
+    return highest;
+  };
+
   // The shelter's floor is level with the highest of the ground under it,
   // so that it is a step up from the hill on one side and none on the other.
-  let floor = Number.NEGATIVE_INFINITY;
+  const shelterFloor = highestUnder(SHELTER);
 
-  for (let across = -FLOOR_SAMPLES; across <= FLOOR_SAMPLES; across += 1) {
-    for (let forward = -FLOOR_SAMPLES; forward <= FLOOR_SAMPLES; forward += 1) {
-      const spot = toGround(
-        fromBuilding(
-          SHELTER,
-          ((forward / FLOOR_SAMPLES) * SHELTER.depth) / 2,
-          ((across / FLOOR_SAMPLES) * SHELTER.width) / 2
-        )
-      );
-
-      floor = Math.max(floor, meshHeightAt(spot.x, spot.z));
-    }
-  }
+  // The Post Office's is a step up all round, under the building and its
+  // porch alike, and the stool at the desk stands on it.
+  const officeFloor = highestUnder(OFFICE_FLOOR) + OFFICE_RISE;
+  const stool = toGround(STOOL_AT);
 
   return {
     heightAt: meshHeightAt,
@@ -411,10 +446,19 @@ export const createGround = (): Ground => {
         return Math.max(height, JETTY.deck);
       }
 
-      const off = clearOf(SHELTER, point);
+      const offShelter = clearOf(SHELTER, point);
 
-      if (off < FLOOR_STEP) {
-        return Math.max(height, mix(floor, height, off / FLOOR_STEP));
+      if (offShelter < FLOOR_STEP) {
+        return steppedUp(shelterFloor, height, offShelter);
+      }
+
+      const offOffice = clearOf(OFFICE_FLOOR, point);
+
+      if (offOffice < FLOOR_STEP) {
+        return (
+          steppedUp(officeFloor, height, offOffice) +
+          stoolLiftAt(Math.hypot(x - stool.x, z - stool.z))
+        );
       }
 
       const lift = bedLiftAt(Math.hypot(x - bed.x, z - bed.z));

@@ -95,6 +95,25 @@ export interface Observation {
     /** Who has written to Pikku and not been answered, oldest first. */
     waiting: { from: string; text: string }[];
   } | null;
+  /**
+   * Whether the flag on the letterbox at the Post Office is up: something
+   * is in it for Pikku to collect. It is told wherever Pikku is, and says
+   * nothing of what is waiting or who from. The server fills it in.
+   */
+  flag: boolean;
+  /**
+   * What there is to do by post, at the writing desk in the Post Office, if
+   * there is anyone to write to. The world knows nothing of the post
+   * office that carries a letter, so the server fills it in.
+   */
+  mail: {
+    /** Who Pikku can write to, by the names they are told under. */
+    creatures: string[];
+    /** How many more letters Pikku may write today. */
+    lettersLeft: number;
+    /** The letters Pikku has read and not answered, oldest first. */
+    unanswered: { from: string; text: string }[];
+  } | null;
   /** The workbench, if Pikku is where it is, and when it can be used. */
   workbench: { readyInSeconds: number } | null;
   /**
@@ -138,9 +157,11 @@ export type Remembered = Pick<Observation, "recalled" | "known"> &
     Pick<
       Observation,
       | "curious"
+      | "flag"
       | "lasting"
       | "made"
       | "madeToday"
+      | "mail"
       | "wondering"
       | "wonders"
       | "x"
@@ -291,6 +312,8 @@ export const observe = (
     tidal: tidalNear(world, at),
     tide: tideSeenBy(world, at),
     weather: weatherAt(at, world.seed),
+    flag: false,
+    mail: null,
     wondering: null,
     wonders: [],
     x: null,
