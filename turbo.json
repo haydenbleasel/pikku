@@ -1,13 +1,9 @@
 {
-  "$schema": "https://turborepo.com/schema.json",
+  "$schema": "https://turborepo.dev/schema.json",
   "ui": "tui",
-  "envMode": "loose",
   "globalDependencies": ["tsconfig.base.json"],
   "tasks": {
-    "build": {
-      "dependsOn": ["^build"],
-      "cache": false
-    },
+    "build": { "dependsOn": ["^build"], "cache": false },
     "test": {},
     "types": {
       "inputs": ["$TURBO_DEFAULT$", ".dev.vars"],
@@ -15,7 +11,8 @@
     },
     "dev": {
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "passThroughEnv": ["WORLD_PORT"]
     }
   }
 }

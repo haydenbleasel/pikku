@@ -1,18 +1,31 @@
 name: Deploy
 
-# Builds the site and deploys the Worker to Cloudflare. It runs from
-# release.yml once a release has been tagged, and by hand from the Actions
-# tab. A push to main does not deploy.
+# Builds one app and deploys its Worker to Cloudflare. It runs from
+# release.yml for each app whose release has been tagged, and by hand from
+# the Actions tab. A push to main does not deploy.
 #
 # It needs two repository secrets, CLOUDFLARE_API_TOKEN and
 # CLOUDFLARE_ACCOUNT_ID, and a Worker that has been deployed once by hand,
-# which is when its own secrets are set. See docs/running/deploying.mdx.
+# which is when its own secrets are set. See
+# apps/pikku/docs/running/deploying.mdx.
 #
 # The two secrets are named here, so that a workflow that calls this one
 # hands over those two and no others.
 on:
   workflow_dispatch:
+    inputs:
+      app:
+        description: The app to deploy, by its folder under apps/
+        type: choice
+        options:
+          - pikku
+        default: pikku
   workflow_call:
+    inputs:
+      app:
+        description: The app to deploy, by its folder under apps/
+        type: string
+        required: true
     secrets:
       CLOUDFLARE_API_TOKEN:
         required: true
@@ -22,14 +35,20 @@ on:
 permissions:
   contents: read
 
-# One at a time, and never cut short: a deploy that has begun is left to end.
+# One at a time for each app, and never cut short: a deploy that has begun
+# is left to end.
 concurrency:
-  group: deploy
+  group: deploy-${{ inputs.app }}
   cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-24.04
+
+    # The app's name, which every step reads from here and none from the
+    # text of its own command.
+    env:
+      APP: ${{ inputs.app }}
 
     steps:
       - name: Checkout
@@ -49,6 +68,13 @@ jobs:
         with:
           bun-version: 1.4.5
 
+      # An app is a folder under apps/ with a Worker's config in it, and
+      # nothing else is deployed, whatever name was handed over.
+      - name: Find the app
+        run: |
+          [[ "$APP" =~ ^[a-z0-9-]+$ ]]
+          test -f "apps/$APP/wrangler.jsonc"
+
       # No cache of packages is kept for this job: what is deployed is built
       # from what the lockfile names, fetched afresh, and from nothing an
       # earlier run left behind.
@@ -59,16 +85,16 @@ jobs:
       # nothing that could deploy. It reads the repository's releases, which
       # are the site's changelog, with the token GitHub hands every workflow,
       # which can read them, as the permissions above say.
-      - name: Build the site
+      - name: Build the app
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: bun run build
+        run: bunx turbo build --filter="$APP"
 
       # Only this step holds Cloudflare's token, and it runs Wrangler alone,
-      # on what the step before it built. Wrangler is installed in Pikku's
+      # on what the step before it built. Wrangler is installed in the app's
       # folder, which is where the build left the Worker and its config.
       - name: Deploy the Worker
-        working-directory: apps/pikku
+        working-directory: apps/${{ inputs.app }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

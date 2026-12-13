@@ -2,9 +2,9 @@ name: Release
 
 # Runs on every push to main, and does one of two things. While there are
 # changesets, it opens the Version Packages pull request, or brings it up to
-# date. Once that pull request has been merged, it tags the new version,
-# writes its release on GitHub, and deploys. Nothing else deploys: a push to
-# main that is not that merge ships nothing.
+# date. Once that pull request has been merged, it tags the new version of
+# each app that has one, writes its release on GitHub, and deploys that app.
+# Nothing else deploys: a push to main that is not that merge ships nothing.
 #
 # The checks are a job of their own, which can write nothing. Only the job
 # that opens the pull request and tags the release may write to the
@@ -69,7 +69,7 @@ jobs:
       pull-requests: write
 
     outputs:
-      published: ${{ steps.changesets.outputs.published }}
+      apps: ${{ steps.apps.outputs.apps }}
 
     steps:
       - name: Checkout
@@ -95,8 +95,9 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile --ignore-scripts
 
-      # Pikku is not published to npm. "Publishing" here is tagging the
-      # version, which is what the deploy below waits for.
+      # Nothing here is published to npm. "Publishing" is tagging the
+      # version of each app that has a new one, as `pikku@1.2.3`, which is
+      # what the deploy below waits for.
       - name: Open the release pull request, or tag the release
         id: changesets
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
@@ -104,12 +105,33 @@ jobs:
           version-script: bun run changeset:version
           publish-script: bun run changeset:publish
 
-  # The only deploy that happens by itself: once a version has been tagged.
-  # It is handed the two secrets it deploys with, by name, and no others.
+      # Changesets says what it tagged just now, and those are the apps to
+      # deploy. What it says is read as data and never run, and a name that
+      # is not plainly a folder's is left out.
+      - name: Say which apps were released
+        id: apps
+        if: steps.changesets.outputs.published == 'true'
+        env:
+          PUBLISHED: ${{ steps.changesets.outputs.published-packages }}
+        run: |
+          apps=$(jq --compact-output '[.[].name | select(test("^[a-z0-9-]+$"))]' <<< "$PUBLISHED")
+          echo "apps=$apps" >> "$GITHUB_OUTPUT"
+
+  # The only deploy that happens by itself: of each app whose version has
+  # just been tagged, and of no other. Each is handed the two secrets it
+  # deploys with, by name, and no others.
   deploy:
+    name: Deploy ${{ matrix.app }}
     needs: release
-    if: needs.release.outputs.published == 'true'
+    if: needs.release.outputs.apps != '' && needs.release.outputs.apps != '[]'
+    strategy:
+      # One app that cannot be deployed does not stop another.
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.release.outputs.apps || '[]') }}
     uses: ./.github/workflows/deploy.yml
+    with:
+      app: ${{ matrix.app }}
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

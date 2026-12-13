@@ -118,7 +118,9 @@ A release goes like this:
 2. On every push to `main`, the Release workflow runs the checks. While there are changesets, it opens a pull request named **Version Packages**, or brings it up to date. That pull request bumps the version and writes `CHANGELOG.md`.
 3. Merging that pull request cuts the release. The workflow tags the version, writes the release on GitHub and runs the Deploy workflow, which builds the site and deploys the Worker. The build reads the releases back from GitHub, the new one among them, and they are [the changelog](/changelog).
 
-A push to `main` that is not that merge deploys nothing. The Deploy workflow can also be run by hand, from the repo's Actions tab.
+A changeset names the app it is a change to, and each app in the repo has a version of its own. A tag is the app's name and its version, such as `pikku@1.2.3`, and a release deploys only the apps that were tagged in it.
+
+A push to `main` that is not that merge deploys nothing. The Deploy workflow can also be run by hand, from the repo's Actions tab, where it asks which app to deploy.
 
 To set it up for a Pikku of your own:
 
