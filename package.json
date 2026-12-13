@@ -10,6 +10,7 @@
   ],
   "type": "module",
   "scripts": {
+    "predev": "[ \"$PORTLESS\" = 0 ] || [ ! -t 0 ] || portless proxy start",
     "dev": "turbo dev",
     "build": "turbo build",
     "preview": "bun run --cwd apps/pikku preview",

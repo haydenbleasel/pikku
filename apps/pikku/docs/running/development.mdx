@@ -26,7 +26,8 @@ The commands below are run from the top of the repository, and Turborepo runs ea
 
 It is a small proxy on your machine. It listens on port 443, with a certificate of its own, and hands each request to the app of that name. It starts when it is first needed, and stays running after `bun run dev` has stopped.
 
-- **Starting the proxy takes your password**, to listen on port 443, and the first time to have your machine trust its certificate.
+- **Starting the proxy takes your password**, to listen on port 443, and the first time to have your machine trust its certificate. `bun run dev` starts the proxy before it starts anything else, so you are asked once, and not again until the proxy has stopped, as it has when the machine starts up.
+- **To never be asked**, portless can keep its proxy as a service that starts with your machine. That is for a portless installed for the whole machine and not for this repository's copy: see `portless service install` in [its docs](https://portless.sh/commands).
 - **If portless says it has no terminal to ask in**, start the proxy yourself from the top of the repository, with `bunx portless proxy start`, and run `bun run dev` again.
 - **To do without it**, run `PORTLESS=0 bun run dev`. The site is then at `http://localhost:4321`, and nothing asks for a password.
 - **portless asks for Node.js 24 or newer.** On an older one, do without it.
