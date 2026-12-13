@@ -11,7 +11,9 @@
     "deploy": "wrangler deploy",
     "types": "wrangler types && tsc --build",
     "test": "vitest run --coverage",
-    "prepare": "wrangler types"
+    "prepare": "wrangler types",
+    "check-roster": "bun scripts/check-roster.ts",
+    "make-key": "bun scripts/make-key.ts"
   },
   "dependencies": {
     "@pikku/mail": "workspace:*"

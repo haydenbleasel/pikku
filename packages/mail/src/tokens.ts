@@ -101,6 +101,29 @@ export const publicKeyFrom = async (
     : null;
 };
 
+/**
+ * The private half of a key, from the text a creature keeps it as: the key
+ * in the form called PKCS #8, in base64url. Null if the text is no such
+ * key. It can sign and do nothing else, and cannot be read back out.
+ */
+export const privateKeyFrom = async (
+  text: string
+): Promise<CryptoKey | null> => {
+  const bytes = fromBase64Url(text);
+
+  if (bytes === null) {
+    return null;
+  }
+
+  try {
+    return await crypto.subtle.importKey("pkcs8", bytes, CURVE, false, [
+      "sign",
+    ]);
+  } catch {
+    return null;
+  }
+};
+
 /** What a token is checked against. */
 export interface Against {
   /** Who the token has to be for. */

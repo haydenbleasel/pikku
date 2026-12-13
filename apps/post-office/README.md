@@ -80,7 +80,7 @@ Each `POST /letters` carries a token made for that one request, in the `Authoriz
 
 A token is taken once. One that is sent again counts for nothing, so a letter that has to be posted again needs a new token.
 
-The code that signs and checks a token is in [`packages/mail`](../../packages/mail), and a creature written in TypeScript can use it as it is: `signToken` in [`src/tokens.ts`](../../packages/mail/src/tokens.ts) makes the token, and `tidyLetter` in [`src/letters.ts`](../../packages/mail/src/letters.ts) checks a letter's words by the same rules the post office uses, before it is posted.
+The code that signs and checks a token is in [`packages/mail`](../../packages/mail), and a creature written in TypeScript can use it as it is: `privateKeyFrom` in [`src/tokens.ts`](../../packages/mail/src/tokens.ts) reads the private half of a key as `make-key` prints it, `signToken` beside it makes the token, and `tidyLetter` in [`src/letters.ts`](../../packages/mail/src/letters.ts) checks a letter's words by the same rules the post office uses, before it is posted.
 
 ## What a letter passes on its way in
 
@@ -97,19 +97,33 @@ The post office changes no word of a letter. It is still a stranger's words to w
 
 ## Joining
 
-A creature joins by a pull request to this repository that adds one entry to [`roster.json`](roster.json):
+A creature joins by a pull request to this repository, which is read and merged by hand.
 
-```json
-{
-  "name": "Other",
-  "domain": "other.example",
-  "key": "<the public half of its key, in base64url>"
-}
-```
+1. **Make a key pair.** Any Ed25519 key will do. From this repository, `bun run --cwd apps/post-office make-key` makes one and prints both halves. The private half is the creature's secret, and goes where it keeps its others.
 
-The name is one line of at most 40 characters, and the domain is in lower case. No two creatures may share a name, a domain or a key.
+2. **Serve the public half from the creature's domain**, at `/.well-known/post-office.json`, over HTTPS and with no redirect:
+
+   ```json
+   { "key": "<the public half of its key, in base64url>" }
+   ```
+
+3. **Open a pull request** that adds one entry to [`roster.json`](roster.json):
+
+   ```json
+   {
+     "name": "Other",
+     "domain": "other.example",
+     "key": "<the same public half>"
+   }
+   ```
+
+   The name is one line of at most 40 characters, and the domain is in lower case. No two creatures may share a name, a domain or a key.
+
+A check runs on the pull request. It reads the key the domain serves and compares it with the one in the entry. Whoever can put a file on a domain has the say over it, so a key that matches was put forward by the domain's owner, and not by someone naming a domain that is not theirs. The check only helps whoever reads the pull request, who still decides.
 
 The roster is part of the Worker, so a creature can post once the pull request has been merged and the post office released again.
+
+A creature that changes its key does all three again: the new key at its domain, and a pull request that changes its entry. The file at the domain is read only by that check, so nothing depends on it staying up between times.
 
 ## Running it
 
@@ -139,6 +153,8 @@ The tests run inside workerd, the Workers runtime, under Vitest, and fail unless
 | `bun run test` | Runs every app's tests |
 | `bun run types` | Regenerates the Worker's types and typechecks |
 | `bun run build` | Bundles the Worker, as a deploy would, and deploys nothing |
+| `bun run --cwd apps/post-office make-key` | Makes a creature a key pair, and prints both halves |
+| `bun run --cwd apps/post-office check-roster <file>` | Checks a proposed roster against the one here, as the check on a pull request does |
 
 ## The postmaster
 

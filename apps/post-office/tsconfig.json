@@ -8,5 +8,11 @@
     "types": ["node", "@cloudflare/vitest-plugin/types"],
     "resolveJsonModule": true
   },
-  "include": ["src", "test", "*.config.ts", "worker-configuration.d.ts"]
+  "include": [
+    "src",
+    "test",
+    "scripts",
+    "*.config.ts",
+    "worker-configuration.d.ts"
+  ]
 }

@@ -1,0 +1,63 @@
+name: Roster
+
+# Checks a pull request that changes the post office's roster. Each entry
+# that is new, or has a new key, has to be shown by its own domain, which
+# serves the same key at /.well-known/post-office.json. Whoever can put a
+# file on a domain has the say over it, so a key that matches was put
+# forward by the domain's owner.
+#
+# The check only helps whoever reads the pull request, who still decides.
+# See apps/post-office/README.md.
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - apps/post-office/roster.json
+
+# Enough to read the code. Nothing here is given a secret, so a pull request
+# from a fork runs it.
+permissions:
+  contents: read
+
+concurrency:
+  group: roster-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  roster:
+    name: New entries
+    runs-on: ubuntu-24.04
+
+    steps:
+      # The code that checks is main's, and never the pull request's own,
+      # which could say that anything passes.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        name: Install Bun
+        with:
+          bun-version: 1.4.5
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # Of the pull request, only the roster is fetched, and only as a file
+      # to be read. Nothing in it is run.
+      - name: Fetch the proposed roster
+        env:
+          PULL: ${{ github.event.pull_request.number }}
+        run: |
+          git fetch --no-tags --depth=1 origin "refs/pull/$PULL/head"
+          git show FETCH_HEAD:apps/post-office/roster.json > "$RUNNER_TEMP/roster.json"
+
+      - name: Check the new entries against their domains
+        run: bun run --cwd apps/post-office check-roster "$RUNNER_TEMP/roster.json"

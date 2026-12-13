@@ -6,6 +6,7 @@ import type { Against, Checked, Signing } from "../src/tokens.ts";
 import {
   TOKEN_MAX_AGE_SECONDS,
   checkToken,
+  privateKeyFrom,
   publicKeyFrom,
   signToken,
 } from "../src/tokens.ts";
@@ -234,5 +235,28 @@ describe("a key from the roster", () => {
     expect(await publicKeyFrom("not base64!")).toBeNull();
     expect(await publicKeyFrom(pikku.written.slice(4))).toBeNull();
     expect(await publicKeyFrom(`${pikku.written}AAAA`)).toBeNull();
+  });
+});
+
+describe("a key as a creature keeps it", () => {
+  it("is read from the text it was written out as, and signs as the key it is", async () => {
+    const written = await crypto.subtle.exportKey("pkcs8", pikku.privateKey);
+    const key = await privateKeyFrom(toBase64Url(new Uint8Array(written)));
+
+    expect(key).not.toBeNull();
+
+    const token = await signToken(signing({ key: key ?? stranger.privateKey }));
+
+    expect(await checkToken(token, against())).toMatchObject({ ok: true });
+    // It signs, and cannot be read back out of where it is kept.
+    expect(key?.extractable).toBe(false);
+    expect(key?.usages).toEqual(["sign"]);
+  });
+
+  it("is not read from anything else", async () => {
+    expect(await privateKeyFrom("")).toBeNull();
+    expect(await privateKeyFrom("not base64!")).toBeNull();
+    // The public half is no private half.
+    expect(await privateKeyFrom(pikku.written)).toBeNull();
   });
 });
