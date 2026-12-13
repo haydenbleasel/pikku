@@ -1,0 +1,11 @@
+{
+  // Plain TypeScript with nothing under it but the Web Crypto API, which
+  // Bun, Node.js and the Workers runtime all have. The tests run under Bun.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.tsbuildinfo",
+    "lib": ["ES2023"],
+    "types": ["node", "bun-types/test"]
+  },
+  "include": ["src", "test"]
+}

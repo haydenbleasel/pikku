@@ -1,0 +1,19 @@
+{
+  "name": "@pikku/mail",
+  "private": true,
+  "description": "What the post office and every creature that writes through it agree on: when a letter is delivered, what a letter may be, how a creature proves who it is, and what the roster holds.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "types": "tsc --build",
+    "test": "bun test --coverage"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "bun-types": "^1.4.5",
+    "typescript": "^7.0.2"
+  }
+}

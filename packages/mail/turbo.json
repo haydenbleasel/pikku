@@ -1,0 +1,9 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    // Nothing is written by the typecheck here: there is no Worker to
+    // generate types for.
+    "types": { "outputs": [] }
+  }
+}
