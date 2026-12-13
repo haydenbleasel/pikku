@@ -196,6 +196,56 @@ export const asPostmaster = async (
   body?: JsonObject
 ): Promise<Outcome> => await outcomeOf(await send(fromPostmaster(path, body)));
 
+/** A page as a browser would be sent it: how it was answered, and its markup. */
+export interface Page {
+  headers: Headers;
+  markup: string;
+  status: number;
+}
+
+/** What came of an answer that is a page. */
+export const pageOf = async (response: Response): Promise<Page> => ({
+  headers: response.headers,
+  markup: await response.text(),
+  status: response.status,
+});
+
+/** Asks the post office for one of a visitor's pages. */
+export const visit = async (path: string): Promise<Page> =>
+  await pageOf(await send(new Request(`${ORIGIN}${path}`)));
+
+/** What a browser sends once its reader has typed a password, with any name. */
+export const basic = (password: string, name = "postmaster"): string =>
+  `Basic ${btoa(`${name}:${password}`)}`;
+
+/** A request for the postmaster's page, as a browser that knows the secret makes it. */
+export const atDesk = (path = "/dashboard", password = SECRET): Request =>
+  new Request(`${ORIGIN}${path}`, {
+    headers: { Authorization: basic(password) },
+  });
+
+/** What a button on the postmaster's page sends when it is pressed. */
+export const pressed = (
+  action: string,
+  fields: Record<string, string>,
+  origin: string | null = ORIGIN
+): Request => {
+  const request = new Request(`${ORIGIN}/dashboard/${action}`, {
+    body: new URLSearchParams(fields).toString(),
+    headers: {
+      Authorization: basic(SECRET),
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    method: "POST",
+  });
+
+  if (origin !== null) {
+    request.headers.set("Origin", origin);
+  }
+
+  return request;
+};
+
 /** The creatures of the tests' roster. */
 export interface Desk {
   other: TestCreature;

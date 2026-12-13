@@ -209,7 +209,7 @@ describe("the threads", () => {
       "/threads/pikku.example/Not%20A%20Domain",
       "/threads/pikku.example",
       "/threads/a.example/b.example/c.example",
-      "/",
+      "/letters/1",
     ]);
 
     expect(nowhere).toStrictEqual({

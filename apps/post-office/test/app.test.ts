@@ -69,6 +69,14 @@ describe("how often one address may ask", () => {
     expect(asked).toHaveLength(2);
   });
 
+  it("counts a try at the postmaster's page with the posting", async () => {
+    const { asked, counter } = full();
+    const response = await send(from("/dashboard"), { CHANGING: counter });
+
+    expect(response.status).toBe(429);
+    expect(asked).toHaveLength(1);
+  });
+
   it("counts a stray request with the reading, whatever its method", async () => {
     const { asked, counter } = full();
     const stray = from("/threads", { method: "POST" });

@@ -1,0 +1,8 @@
+# What goes with the stylesheet and the icon, which Cloudflare serves from
+# this folder without asking the Worker. It matches what the Worker sends
+# with everything else (src/headers.ts).
+/*
+  Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY

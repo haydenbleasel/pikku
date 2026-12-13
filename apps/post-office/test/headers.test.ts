@@ -29,6 +29,22 @@ describe("what goes with everything the post office answers", () => {
   });
 });
 
+describe("what goes with a page", () => {
+  it("leaves the page to say for itself what little a browser may load", () => {
+    const policy = "default-src 'none'; style-src 'self'";
+
+    const page = guarded(
+      new Response("<p>A page.</p>", {
+        headers: { "Content-Security-Policy": policy },
+      })
+    );
+
+    expect(page.headers.get("Content-Security-Policy")).toBe(policy);
+    expect(page.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(page.headers.get("X-Frame-Options")).toBe("DENY");
+  });
+});
+
 describe("an answer anyone may read", () => {
   it("may be read from any site's page", async () => {
     const answer = open(Response.json({ letters: [] }, { status: 200 }));

@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { SECRET_MIN_LENGTH, accessFor, bearerOf } from "../src/access.ts";
+import {
+  SECRET_MIN_LENGTH,
+  accessFor,
+  accessWith,
+  bearerOf,
+  passwordOf,
+} from "../src/access.ts";
 
 const SECRET = "a-long-enough-secret";
 
@@ -38,5 +44,31 @@ describe("what a request carries as a bearer", () => {
     expect(bearerOf("Bearer ")).toBeNull();
     expect(bearerOf("Basic a.b.c")).toBeNull();
     expect(bearerOf(null)).toBeNull();
+  });
+});
+
+describe("what a request carries as a password", () => {
+  it("is what follows the name, whatever the name is", () => {
+    expect(passwordOf(`Basic ${btoa(`postmaster:${SECRET}`)}`)).toBe(SECRET);
+    expect(passwordOf(`Basic ${btoa(`:${SECRET}`)}`)).toBe(SECRET);
+    // Only the first colon parts the name from the password.
+    expect(passwordOf(`Basic ${btoa("anyone:a:b:c")}`)).toBe("a:b:c");
+    expect(passwordOf(`Basic ${btoa("anyone:")}`)).toBe("");
+  });
+
+  it("is nothing where no password was sent", () => {
+    expect(passwordOf(null)).toBeNull();
+    expect(passwordOf(`Bearer ${SECRET}`)).toBeNull();
+    expect(passwordOf(`Basic ${btoa("no-colon-in-this")}`)).toBeNull();
+    // Not base64 at all, and base64 that is cut short.
+    expect(passwordOf("Basic not base64!")).toBeNull();
+    expect(passwordOf("Basic A")).toBeNull();
+  });
+
+  it("opens what the secret opens, and nothing else does", async () => {
+    await expect(accessWith(SECRET, SECRET)).resolves.toBe("allowed");
+    await expect(accessWith("", SECRET)).resolves.toBe("denied");
+    await expect(accessWith(null, SECRET)).resolves.toBe("denied");
+    await expect(accessWith(SECRET, undefined)).resolves.toBe("off");
   });
 });

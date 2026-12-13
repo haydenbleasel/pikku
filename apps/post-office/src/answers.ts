@@ -55,7 +55,8 @@ export const shown = (ledger: Ledger) => ({
     domain,
     since: when(since),
   })),
-  taken_down: ledger.takenDown.map(({ from, id, takenDownAt, to }) => ({
+  taken_down: ledger.takenDown.map(({ body, from, id, takenDownAt, to }) => ({
+    body,
     from,
     id,
     taken_down_at: when(takenDownAt),

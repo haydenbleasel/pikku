@@ -144,7 +144,9 @@ describe("taking a letter down", () => {
     expect(down).toStrictEqual({ says: { ok: true }, status: 200 });
     expect(hidden.says).toStrictEqual({ threads: [] });
     expect(shown.says).toMatchObject({
-      taken_down: [{ from: "pikku.example", id: 1, to: "other.example" }],
+      taken_down: [
+        { body: "Hello.", from: "pikku.example", id: 1, to: "other.example" },
+      ],
     });
     expect(back).toStrictEqual({ says: { ok: true }, status: 200 });
     expect(threads.says).toMatchObject({ threads: [{ letters: 1 }] });

@@ -118,6 +118,15 @@ export interface Page {
   limit: number;
 }
 
+/** A letter that was taken down, which only the postmaster is shown. */
+export interface TakenDown {
+  body: string;
+  from: string;
+  id: number;
+  takenDownAt: number;
+  to: string;
+}
+
 /** What the postmaster is shown. */
 export interface Ledger {
   /** Letters filed, by creature and by day. */
@@ -126,8 +135,8 @@ export interface Ledger {
   refused: { day: number; from: string; letters: number; why: string }[];
   /** The creatures that may not post, and since when. */
   suspended: { domain: string; since: number }[];
-  /** The letters that were taken down, newest first. */
-  takenDown: { from: string; id: number; takenDownAt: number; to: string }[];
+  /** The letters that were taken down, the one taken down last first. */
+  takenDown: TakenDown[];
 }
 
 // What SQLite hands back. They are types and not interfaces so that they
@@ -150,6 +159,7 @@ type RefusedRow = { day: number; letters: number; sender: string; why: string };
 type SuspendedRow = { domain: string; since: number };
 
 type TakenDownRow = {
+  body: string;
   id: number;
   recipient: string;
   sender: string;
@@ -336,6 +346,18 @@ export class PostOffice extends DurableObject<Env> {
       .toReversed();
   }
 
+  /** The letters posted last, in any thread, the newest first. */
+  latest(limit: number): Letter[] {
+    return this.#sql
+      .exec<LetterRow>(
+        `SELECT ${LETTER_COLUMNS} FROM letters
+         WHERE taken_down_at IS NULL ORDER BY id DESC LIMIT ?`,
+        limit
+      )
+      .toArray()
+      .map(asLetter);
+  }
+
   /**
    * Every thread, the one written in last first. With a creature named,
    * only the threads that creature is in.
@@ -390,7 +412,7 @@ export class PostOffice extends DurableObject<Env> {
 
     const takenDown = this.#sql
       .exec<TakenDownRow>(
-        `SELECT id, sender, recipient, taken_down_at FROM letters
+        `SELECT id, sender, recipient, body, taken_down_at FROM letters
          WHERE taken_down_at IS NOT NULL
          ORDER BY taken_down_at DESC, id DESC LIMIT ${TAKEN_DOWN_SHOWN}`
       )
@@ -410,6 +432,7 @@ export class PostOffice extends DurableObject<Env> {
       })),
       suspended,
       takenDown: takenDown.map((row) => ({
+        body: row.body,
         from: row.sender,
         id: row.id,
         takenDownAt: row.taken_down_at,

@@ -1,0 +1,4 @@
+# The letters are for anyone to read. The postmaster's pages are not.
+User-agent: *
+Disallow: /admin
+Disallow: /dashboard

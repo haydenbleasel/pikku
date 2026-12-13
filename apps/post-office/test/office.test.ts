@@ -226,6 +226,22 @@ describe("a creature's allowance", () => {
   });
 });
 
+describe("the latest letters", () => {
+  it("are the ones posted last in any thread, the newest first", async () => {
+    const office = await officeWith(3);
+
+    await office.file(letter(THIRD, PIKKU, "From the third.", NOW + 9));
+    await office.takeDown(2, NOW + 10);
+
+    const latest = await office.latest(3);
+    const none = await emptyOffice().latest(3);
+
+    // The one that was taken down is not among them.
+    expect(latest.map(({ id }) => id)).toStrictEqual([4, 3, 1]);
+    expect(none).toStrictEqual([]);
+  });
+});
+
 describe("a suspended creature", () => {
   it("may not post until it is let back", async () => {
     const office = emptyOffice();
@@ -277,7 +293,13 @@ describe("a letter that is taken down", () => {
     expect(mail.map(({ id }) => id)).toStrictEqual([1]);
     expect(threads).toMatchObject([{ lastPostedAt: NOW, letters: 1 }]);
     expect(takenDown).toStrictEqual([
-      { from: PIKKU, id: 2, takenDownAt: NOW + 5, to: OTHER },
+      {
+        body: "Letter 2.",
+        from: PIKKU,
+        id: 2,
+        takenDownAt: NOW + 5,
+        to: OTHER,
+      },
     ]);
   });
 

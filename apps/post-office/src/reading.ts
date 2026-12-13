@@ -1,6 +1,8 @@
 import type { Roster } from "@pikku/mail/roster";
-import { isDomain, pairOf } from "@pikku/mail/threads";
+import type { Pair } from "@pikku/mail/threads";
+import { isDomain } from "@pikku/mail/threads";
 
+import { pairIn, wholeOf } from "./addresses.ts";
 import { listed, notFound, refuses, says, written } from "./answers.ts";
 import type { PostOffice } from "./office.ts";
 
@@ -17,27 +19,7 @@ import type { PostOffice } from "./office.ts";
 export const LETTERS_SHOWN = 50;
 export const LETTERS_MOST = 100;
 
-const WHOLE = /^\d{1,15}$/u;
-
 const THREAD = /^\/threads\/(?<one>[^/]+)\/(?<other>[^/]+)$/u;
-
-/**
- * A whole number that an address gives, or the one that stands when it
- * gives none. Undefined if what it gives is not a whole number.
- */
-const wholeOf = <Unset>(
-  url: URL,
-  name: string,
-  unset: Unset
-): number | Unset | undefined => {
-  const given = url.searchParams.get(name);
-
-  if (given === null) {
-    return unset;
-  }
-
-  return WHOLE.test(given) ? Number(given) : undefined;
-};
 
 /** How many letters an address asks for, or undefined if it asks for none. */
 const limitOf = (url: URL): number | undefined => {
@@ -93,7 +75,7 @@ const showThreads = async (
 /** One thread: what two creatures have written to each other. */
 const showThread = async (
   url: URL,
-  [one, other]: readonly [string, string],
+  pair: Pair,
   office: DurableObjectStub<PostOffice>
 ): Promise<Response> => {
   const after = wholeOf(url, "after", null);
@@ -104,25 +86,10 @@ const showThread = async (
     return badRequest();
   }
 
-  const letters = await office.thread(one, other, { after, before, limit });
+  const [first, second] = pair;
+  const letters = await office.thread(first, second, { after, before, limit });
 
-  return says({
-    between: [...pairOf(one, other)],
-    letters: letters.map(written),
-  });
-};
-
-/** The two creatures an address names a thread by, if it names one. */
-const pairIn = (path: string): readonly [string, string] | null => {
-  const { one, other } = THREAD.exec(path)?.groups ?? {};
-
-  return one !== undefined &&
-    other !== undefined &&
-    one !== other &&
-    isDomain(one) &&
-    isDomain(other)
-    ? [one, other]
-    : null;
+  return says({ between: [first, second], letters: letters.map(written) });
 };
 
 /** Answers a request to read. */
@@ -145,7 +112,7 @@ export const read = async (
     }
 
     default: {
-      const pair = pairIn(url.pathname);
+      const pair = pairIn(url.pathname, THREAD);
 
       return pair === null ? notFound() : await showThread(url, pair, office);
     }

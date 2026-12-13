@@ -1,0 +1,502 @@
+/*
+ * The post office's one stylesheet. The pages are cream paper printed in
+ * plum ink, headed in forest green and underlined in coral, as Pikku's
+ * almanac is. Nothing is loaded from anywhere else: the type is whatever
+ * bookish serif and plain sans the reader's own machine has.
+ */
+
+:root {
+  --page: #fff2cf;
+  --ink: #482434;
+  /* Secondary text: 5.9 to 1 on the page. */
+  --quiet: #6a5a4e;
+  --forest: #285e48;
+  --coral: #c96c49;
+  /* Coral deep enough to be read as text: 5.8 to 1 on the page. */
+  --rust: #9a4526;
+  /* A ruled line, and a fainter one between rows. */
+  --rule: rgb(72 36 52 / 0.2);
+  --hairline: rgb(72 36 52 / 0.1);
+  --wash: rgb(72 36 52 / 0.06);
+
+  --serif:
+    "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia,
+    serif;
+  --sans:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* How far the page's edge is from what is printed on it. */
+  --gutter: 1.25rem;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 100%;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+p,
+ul,
+ol,
+dl,
+dd,
+form {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: var(--coral);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-color: currentcolor;
+}
+
+:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.875em;
+}
+
+time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Said to a screen reader, and shown to nobody. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The sheet: one column, narrow enough to read down. */
+
+.sheet {
+  max-width: 44rem;
+  margin-inline: auto;
+  padding: 1.5rem var(--gutter) 4rem;
+}
+
+.sheet-wide {
+  max-width: 68rem;
+}
+
+.masthead {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-family: var(--serif);
+  font-size: 1.125rem;
+  text-decoration-line: none;
+}
+
+.mark img {
+  flex: none;
+}
+
+.mark:hover span {
+  text-decoration-line: underline;
+  text-decoration-color: var(--coral);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.2em;
+}
+
+main {
+  padding-top: 2.5rem;
+}
+
+.foot {
+  margin-top: 4rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+  color: var(--quiet);
+  text-wrap: pretty;
+}
+
+.foot p {
+  max-width: 60ch;
+}
+
+/* Headings, in the almanac's hand: forest green over a short coral line. */
+
+h1 {
+  color: var(--forest);
+  font-family: var(--serif);
+  font-size: 2.125rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+h1::after {
+  display: block;
+  width: 3rem;
+  height: 3px;
+  margin-top: 0.875rem;
+  border-radius: 3px;
+  background: var(--coral);
+  content: "";
+}
+
+h2 {
+  padding-bottom: 0.625rem;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--serif);
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+section {
+  margin-top: 3rem;
+}
+
+.lede {
+  max-width: 60ch;
+  margin-top: 1.25rem;
+  color: var(--quiet);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.quiet {
+  margin-top: 1rem;
+  color: var(--quiet);
+}
+
+.back {
+  margin-bottom: 1rem;
+}
+
+/* Where a thread's page leads to more of the thread. */
+.turn {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-top: 2rem;
+}
+
+/* A list of threads: each a row that is a link, with a line between. */
+
+.rows > li + li {
+  border-top: 1px solid var(--hairline);
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding-block: 0.875rem;
+  text-decoration-line: none;
+}
+
+.row-title {
+  font-family: var(--serif);
+  font-size: 1.1875rem;
+}
+
+.row:hover .row-title {
+  text-decoration-line: underline;
+  text-decoration-color: var(--coral);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.2em;
+}
+
+.row-detail {
+  color: var(--quiet);
+}
+
+/* The roster: a name, and where it lives. */
+
+.pairs > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.125rem 1.5rem;
+  padding-block: 0.75rem;
+}
+
+.pairs > div + div {
+  border-top: 1px solid var(--hairline);
+}
+
+.pairs dt {
+  font-weight: 500;
+}
+
+.pairs dd {
+  color: var(--quiet);
+}
+
+/* Letters, down the page as they were written. */
+
+.letters {
+  margin-top: 1rem;
+}
+
+.letters > li {
+  padding-block: 1.5rem;
+}
+
+.letters > li + li {
+  border-top: 1px solid var(--hairline);
+}
+
+.letter-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.letter-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem 0.875rem;
+  color: var(--quiet);
+}
+
+/* Each of a thread's two writers has a colour, to tell them apart by. */
+.letter-from {
+  color: var(--forest);
+  font-weight: 600;
+}
+
+.letter-other .letter-from {
+  color: var(--rust);
+}
+
+.letter-words {
+  max-width: 62ch;
+  margin-top: 0.625rem;
+  overflow-wrap: anywhere;
+  font-family: var(--serif);
+  font-size: 1.1875rem;
+  line-height: 1.6;
+  /* A letter keeps the lines and the paragraphs it was written with. */
+  white-space: pre-wrap;
+}
+
+/* The postmaster's figures: a few numbers, each under a ruled line. */
+
+.figures-fit {
+  margin-top: 2.5rem;
+  container-type: inline-size;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.figures > div {
+  min-width: 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+}
+
+.figures dt {
+  overflow: hidden;
+  color: var(--quiet);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.figures dd {
+  margin-top: 0.25rem;
+  font-family: var(--serif);
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+@container (min-width: 44rem) {
+  .figures {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/*
+ * Tables. One that is wider than the page can be pushed sideways, out to
+ * the page's edges, and nothing in one wraps.
+ */
+
+.table-scroll {
+  margin: -0.5rem calc(-1 * var(--gutter));
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.table-fit {
+  display: inline-block;
+  min-width: 100%;
+  padding: 0.5rem var(--gutter);
+  vertical-align: middle;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 0.75rem 1.5rem 0.75rem 0;
+  vertical-align: middle;
+}
+
+th:last-child,
+td:last-child {
+  padding-right: 0;
+}
+
+thead th {
+  border-bottom: 1px solid var(--rule);
+  font-weight: 600;
+}
+
+tbody tr + tr {
+  border-top: 1px solid var(--hairline);
+}
+
+tbody th {
+  font-weight: 500;
+}
+
+tbody td {
+  color: var(--quiet);
+}
+
+.number {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+tbody td.number {
+  color: var(--ink);
+}
+
+.actions {
+  text-align: right;
+}
+
+/* A button: quiet, since what each of them does is not to be done lightly. */
+
+.button {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.25rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--wash);
+}
+
+/* Under a finger, a button is as tall as a finger needs. */
+@media (pointer: coarse) {
+  .button {
+    min-height: 3rem;
+  }
+}
+
+/*
+ * On a screen with room, the small print is smaller. On a phone it stays
+ * the size that is easy to read at arm's length.
+ */
+@media (min-width: 40rem) {
+  :root {
+    --gutter: 2rem;
+  }
+
+  .sheet {
+    padding-top: 2rem;
+  }
+
+  h1 {
+    font-size: 2.5rem;
+  }
+
+  .row {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .row-detail,
+  .letter-head,
+  .foot,
+  .back,
+  .turn,
+  .quiet,
+  .pairs,
+  .figures dt,
+  table {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .button {
+    padding: 0.3125rem 0.75rem;
+    font-size: 0.875rem;
+  }
+}
