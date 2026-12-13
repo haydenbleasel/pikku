@@ -7,7 +7,8 @@ name: Deploy
 # It needs two repository secrets, CLOUDFLARE_API_TOKEN and
 # CLOUDFLARE_ACCOUNT_ID, and a Worker that has been deployed once by hand,
 # which is when its own secrets are set. See
-# apps/pikku/docs/running/deploying.mdx.
+# apps/pikku/docs/running/deploying.mdx, and for the post office its
+# README, apps/post-office/README.md.
 #
 # The two secrets are named here, so that a workflow that calls this one
 # hands over those two and no others.
@@ -19,6 +20,7 @@ on:
         type: choice
         options:
           - pikku
+          - post-office
         default: pikku
   workflow_call:
     inputs:

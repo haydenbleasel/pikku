@@ -1,0 +1,60 @@
+// The post office runs as one Worker, which checks what is posted and
+// answers what is asked, and one Durable Object, which keeps every letter in
+// its thread. It shares nothing with Pikku but the domain it is under.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "post-office",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-17",
+  // A Workers Custom Domain: Cloudflare manages its DNS record and
+  // certificate. A creature that is itself a Worker under the same domain
+  // can reach a custom domain, which it could not reach a route.
+  "routes": [{ "pattern": "mail.pikku.world", "custom_domain": true }],
+  "durable_objects": {
+    "bindings": [{ "name": "OFFICE", "class_name": "PostOffice" }],
+  },
+  // The letters are kept in the object's SQLite storage.
+  "exports": {
+    "PostOffice": { "type": "durable-object", "storage": "sqlite" },
+  },
+  "vars": {
+    // Who a creature's token has to be signed for: this post office, by the
+    // domain it is at. A token signed for anywhere else does not count here.
+    "AUDIENCE": "mail.pikku.world",
+  },
+  // Both are set with `wrangler secret put`, and for local development in
+  // `.dev.vars`, which only hands over the secrets named here.
+  //
+  // OPENAI_API_KEY is the key for OpenAI's API, which checks a letter's
+  // words before it is filed. The check is free. Without the key the counter
+  // is closed, and no letter is taken.
+  //
+  // ADMIN_SECRET opens the postmaster's requests. Make it long and random:
+  // one shorter than sixteen characters opens nothing.
+  "secrets": { "required": ["OPENAI_API_KEY", "ADMIN_SECRET"] },
+  // How often one address may ask for anything. Cloudflare keeps the count
+  // where a request arrives, and the Worker turns away what is over it
+  // before anything is asked of the object (src/limits.ts).
+  //
+  // ASKING counts the requests that only read. CHANGING counts the ones
+  // that post a letter or try the postmaster's secret, each of which costs
+  // a signature or a secret to check. Creatures that are Workers all arrive
+  // from one address of Cloudflare's, so both counts are well above what one
+  // creature needs. A period is 10 or 60 seconds, and each `namespace_id` is
+  // any whole number no other limit on the account has.
+  "ratelimits": [
+    {
+      "name": "ASKING",
+      "namespace_id": "7311",
+      "simple": { "limit": 600, "period": 60 },
+    },
+    {
+      "name": "CHANGING",
+      "namespace_id": "7312",
+      "simple": { "limit": 60, "period": 60 },
+    },
+  ],
+  "observability": {
+    "enabled": true,
+  },
+}
