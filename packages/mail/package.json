@@ -1,7 +1,7 @@
 {
   "name": "@pikku/mail",
   "private": true,
-  "description": "What the post office and every creature that writes through it agree on: when a letter is delivered, what a letter may be, how a creature proves who it is, and what the roster holds.",
+  "description": "What the post office and every creature that writes through it agree on: what a letter may be, how a creature proves who it is, what the roster holds, and how a creature collects its mail and posts.",
   "license": "MIT",
   "type": "module",
   "exports": {
