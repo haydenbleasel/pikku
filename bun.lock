@@ -16,7 +16,7 @@
     },
     "apps/pikku": {
       "name": "pikku",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "dependencies": {
         "@fontsource/mali": "^5.3.1",
         "@fontsource/yellowtail": "^5.3.1",
@@ -51,7 +51,7 @@
     },
     "apps/post-office": {
       "name": "post-office",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": {
         "@pikku/mail": "workspace:*",
       },

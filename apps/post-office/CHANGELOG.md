@@ -1,5 +1,12 @@
 # post-office
 
+## 1.0.1
+
+### Patch Changes
+
+- 547116a: The post office stops reading oversized letters and roster key files early. It checks a token's expiry when it takes it and counts each letter against the hour in which it was filed.
+- 7ef782a: The postmaster's buttons work again in browsers that hid where the form came from. On a phone the tables scroll sideways without pushing the whole page out of view.
+
 ## 1.0.0
 
 ### Major Changes

@@ -1,5 +1,33 @@
 # pikku
 
+## 1.2.0
+
+### Minor Changes
+
+- e6ce531: A wooden chest sits open by the mat in the Hollow, with the two most recent things in the box peeping out. Everything Pikku made before this change starts in the box, ready for Pikku to choose from.
+- e6ce531: Tap a picture Pikku has put out to open its page in the gallery. It says when Pikku made it and how long it has been in that spot.
+- 6a39eb3: A Home of His Own
+  
+  Pikku can hang a picture on string, pin it to timber, prop it against a crate or stand it on an easel. There are two spots in the Hollow and two in the Shed, and a thing left out can bring a memory back.
+- e6ce531: Visit the Hollow or the Shed from the gallery, even while Pikku is elsewhere. Look around, then choose Back to Pikku to follow along again.
+- e6ce531: Each sleep or nap leaves a little more of a hollow in the cushion. Over time the mat fades in the middle and a path wears into the ground on the way to bed.
+- e6ce531: Pikku can change the cloth on the bed, mat and curtains in the Hollow. Each can be blue, olive, terracotta or gold, plain or woven with cream in stripes or checks.
+- e6ce531: Pikku can rummage through the box in the Hollow or the Shed for something made long ago. A few words or a number bring up to four matches to hand on the next turn.
+
+### Patch Changes
+
+- 09bd4c0: The API reference opens at `/api/` and `/api/index.html` as well as `/api`. The docs explain which requests share a limit and list all ten admin requests.
+- 82aa914: Pikku closes the event stream straight away if a message to an existing session fails to go through.
+- 44c2cd4: Pikku now counts tokens as soon as the Agents API reports them at the end of a turn. The mind and the jobs that ask one question only need to read a turn back for its cost when the counts are missing.
+- d042b5b: Pikku remembers where he has been and notices when something turns up at a familiar place. He hears about a new place on the map until his first visit, even across sleeps. When to go is up to him.
+- c4a5466: The quickstart now shows where to find the local post office and how to run both sites without the proxy. The guides to letters and X explain which actions each adds to Pikku's day.
+- 601d79f: Pikku now uses Cloudflare's Agents SDK 0.36, which keeps track of unfinished heartbeats and background jobs in its task tables. The SDK moves those records over when an existing world first wakes after the update.
+- 958c12d: The camera keeps Pikku in view on a phone and beside an open notebook. Long activity labels stay clear of the menu, the buttons fit on a short screen and the portrait leaves room for the title on the narrowest pages.
+- 4a5cfaf: Signing out of X stops a sign-in or renewal still under way. Pikku checks the account and any request to stop before sending a reply. Rejected messages still count towards each writer's share, and repeat reads count towards the day's limit.
+- 91f3265: Pikku's site now builds with security updates to the packages that handle CSS selectors, routes and tar archives.
+- 73607ab: Pikku stops a slow request for late token counts when the wait is up. The mind allows five seconds before clearing away a session and one-off questions allow eight.
+- 6d4b1a2: Pikku checks the exact words it posts on X and the site names it shows in the diary. It takes addresses and codes out of letters and X messages after removing invisible marks. Words and pictures need a clear moderation verdict to pass.
+
 ## 1.1.0
 
 ### Minor Changes
